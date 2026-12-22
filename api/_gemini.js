@@ -8,8 +8,13 @@ export function apiKey() {
 }
 
 export function textModels() {
-  const primary = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-  return [...new Set([primary, 'gemini-2.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash-lite'])];
+  const primary = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
+  return [...new Set([primary, 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest', 'gemini-3.5-flash'])];
+}
+
+export function ttsModels() {
+  const primary = (process.env.GEMINI_TTS_MODEL || 'gemini-3.8-flash-tts').trim();
+  return [...new Set([primary, 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'])];
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -43,17 +48,25 @@ export async function callGemini(model, body, timeoutMs = 25000) {
 }
 
 /** Structured JSON generation with model fallback chain. */
-export async function generateJSON({ system, prompt, schema, temperature = 0.9, timeoutMs }) {
+export async function generateJSON({ system, prompt, schema, temperature = 0.9, timeoutMs, parts = [] }) {
   let lastErr;
   for (const model of textModels()) {
     const body = {
       systemInstruction: { parts: [{ text: system }] },
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
+      contents: [{ role: 'user', parts: [...parts, { text: prompt }] }],
       generationConfig: { temperature, responseMimeType: 'application/json', responseSchema: schema },
     };
     if (/2\.5-flash/.test(model)) body.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+    else if (/^gemini-[3-9]/.test(model)) body.generationConfig.thinkingConfig = { thinkingLevel: process.env.GEMINI_THINKING || 'minimal' };
     try {
-      const data = await callGemini(model, body, timeoutMs);
+      let data;
+      try {
+        data = await callGemini(model, body, timeoutMs);
+      } catch (e) {
+        if (e.status !== 400 || !body.generationConfig.thinkingConfig) throw e;
+        delete body.generationConfig.thinkingConfig; // model rejected thinking config: retry plain
+        data = await callGemini(model, body, timeoutMs);
+      }
       const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || '';
       return { json: extractJSON(text), model };
     } catch (e) {

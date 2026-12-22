@@ -15,7 +15,8 @@
     chair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-gavel"/></svg>',
   };
 
-  const state = { result: null, pitch: '', intensity: 'savage', live: false, busy: false, playing: false, tour: false, gen: 0 };
+  const state = { result: null, pitch: '', deck: null, intensity: 'savage', live: false, busy: false, playing: false, tour: false, gen: 0 };
+  const HISTORY_KEY = 'pitchslap_history_v1';
 
   // ---------- Setup ----------
   const pitchEl = $('#pitch');
@@ -48,6 +49,118 @@
     state.intensity = b.dataset.v;
     $$('#intensity button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
   });
+
+  // ---------- Deck upload (PDF or slide photo) ----------
+  const DECK_MAX_BYTES = 3 * 1024 * 1024;
+  function clearDeck() {
+    state.deck = null;
+    $('#deckFile').value = '';
+    $('#deckCam').value = '';
+    $('#deckChip').classList.add('hidden');
+    $('#deckName').textContent = '';
+  }
+  function downscaleImage(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        const maxSide = 1600;
+        const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        const data = dataUrl.split(',')[1] || '';
+        const bytes = Math.floor((data.length * 3) / 4);
+        if (bytes > DECK_MAX_BYTES) return reject(new Error('Image is still over 3 MB. Try a tighter crop.'));
+        resolve({ mimeType: 'image/jpeg', data, bytes });
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read that image.')); };
+      img.src = url;
+    });
+  }
+  function readFileBase64(file) {
+    return new Promise((resolve, reject) => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const res = String(fr.result || '');
+        const data = res.includes(',') ? res.split(',')[1] : res;
+        resolve({ mimeType: file.type || 'application/pdf', data, bytes: file.size });
+      };
+      fr.onerror = () => reject(new Error('Could not read that file.'));
+      fr.readAsDataURL(file);
+    });
+  }
+  async function handleDeckFile(file) {
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isImg = /^image\/(png|jpeg|jpg|webp)$/i.test(file.type) || /\.(png|jpe?g|webp)$/i.test(file.name);
+    if (!isPdf && !isImg) { toast('Upload a PDF, PNG, JPG or WEBP slide.'); return; }
+    if (isPdf && file.size > DECK_MAX_BYTES) { toast('PDF is over 3 MB. Export a smaller PDF.'); return; }
+    try {
+      const encoded = isImg ? await downscaleImage(file) : await readFileBase64(file);
+      state.deck = { name: file.name || 'slide.jpg', ...encoded };
+      const kb = Math.max(1, Math.round(encoded.bytes / 1024));
+      $('#deckName').textContent = `${state.deck.name} (${kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`})`;
+      $('#deckChip').classList.remove('hidden');
+      toast('Deck attached. Hit Slap My Pitch to roast it.');
+    } catch (e) {
+      toast(e.message || 'Could not load that file.');
+    }
+  }
+  $('#deckFile').addEventListener('change', (e) => handleDeckFile(e.target.files?.[0]));
+  $('#deckCam').addEventListener('change', (e) => handleDeckFile(e.target.files?.[0]));
+  $('#deckClear').addEventListener('click', clearDeck);
+
+  // ---------- Score history ----------
+  function loadHistory() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      return Array.isArray(raw) ? raw.slice(-12) : [];
+    } catch { return []; }
+  }
+  function saveHistory(items) {
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(-12))); } catch { /* private mode */ }
+  }
+  function renderHistory() {
+    const items = loadHistory();
+    const bars = $('#historyBars');
+    const note = $('#historyNote');
+    if (!items.length) {
+      note.textContent = 'Run a roast (or Auto-Fix & Re-Roast) to track your score climb.';
+      bars.innerHTML = '';
+      return;
+    }
+    const first = items[0].avg;
+    const latest = items[items.length - 1].avg;
+    const diff = Math.round((latest - first) * 10) / 10;
+    note.textContent = items.length > 1
+      ? `${items.length} versions · ${diff >= 0 ? '+' : ''}${diff} pts since v1`
+      : `v1 recorded · ${latest}/10`;
+    bars.innerHTML = items.map((h, i) => {
+      const pct = Math.max(8, Math.min(100, Math.round((h.avg / 10) * 100)));
+      const cls = i === items.length - 1 ? 'bar-col latest' : 'bar-col';
+      return `<div class="${cls}" title="${esc(h.label || `v${i + 1}`)} — ${h.avg}/10 (${esc(h.decision)})"><small>${h.avg}</small><div class="bar ${esc(h.decision)}" style="height:${pct}%"></div><small>v${i + 1}</small></div>`;
+    }).join('');
+  }
+  function recordHistory(chair, label) {
+    const items = loadHistory();
+    items.push({ avg: chair.average, decision: chair.decision, larpMeter: chair.larpMeter, label: String(label || '').slice(0, 60), at: Date.now() });
+    saveHistory(items);
+    renderHistory();
+  }
+  function updateLatestHistory(chair) {
+    const items = loadHistory();
+    if (!items.length) return;
+    items[items.length - 1].avg = chair.average;
+    items[items.length - 1].decision = chair.decision;
+    items[items.length - 1].larpMeter = chair.larpMeter;
+    saveHistory(items);
+    renderHistory();
+  }
 
   // ---------- Health ----------
   fetch('/api/health').then((r) => r.json()).then((h) => {
@@ -94,7 +207,8 @@
   async function roast(pitchOverride) {
     if (state.busy) return;
     const pitch = (pitchOverride ?? pitchEl.value).trim();
-    if (pitch.length < 12) { toast('Give the panel at least one real sentence to roast.'); pitchEl.focus(); return; }
+    const deckPayload = pitchOverride ? null : state.deck;
+    if (!deckPayload && pitch.length < 12) { toast('Give the panel at least one real sentence, or attach a pitch deck.'); pitchEl.focus(); return; }
     stopAudio();
     state.busy = true;
     $('#roastBtn').disabled = true;
@@ -103,10 +217,16 @@
     let result;
     try {
       const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), 55000);
+      const to = setTimeout(() => ctrl.abort(), deckPayload ? 75000 : 55000);
       const r = await fetch('/api/roast', {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
-        body: JSON.stringify({ pitch, region: regionEl.value, customRegion: customEl.value, intensity: state.intensity }),
+        body: JSON.stringify({
+          pitch,
+          deck: deckPayload ? { mimeType: deckPayload.mimeType, data: deckPayload.data } : undefined,
+          region: regionEl.value,
+          customRegion: customEl.value,
+          intensity: state.intensity,
+        }),
       });
       clearTimeout(to);
       const data = await r.json().catch(() => ({}));
@@ -114,7 +234,7 @@
       result = data;
     } catch (err) {
       const demo = DEMOS.find((d) => d.pitch.trim() === pitch);
-      result = demo ? structuredClone(demo.result) : localRoast(pitch);
+      result = demo ? structuredClone(demo.result) : localRoast(pitch || deckPayload?.name || 'Uploaded pitch deck');
       result.meta.mode = demo ? 'cached demo (AI offline)' : 'offline heuristic (AI offline)';
       toast('Live AI unavailable, showing the offline demo panel.', 3200);
     }
@@ -123,7 +243,7 @@
     hud(false);
     state.busy = false;
     $('#roastBtn').disabled = false;
-    state.pitch = pitch;
+    state.pitch = result.pitch || pitch || deckPayload?.name || '';
     render(result, true);
   }
 
@@ -185,7 +305,19 @@
 
   function render(result, fresh) {
     state.result = result;
-    const { judges, chair, meta } = result;
+    const { judges, chair, meta, deck } = result;
+    const dr = $('#deckRead');
+    if (deck) {
+      dr.classList.remove('hidden');
+      $('#deckMeta').textContent = `${deck.company} · ~${deck.slides} slide${deck.slides === 1 ? '' : 's'}`;
+      $('#deckOneLiner').textContent = deck.oneLiner || '';
+      $('#deckMissing').innerHTML = deck.missing?.length
+        ? deck.missing.map((m) => `<span class="m">Missing: ${esc(m)}</span>`).join('')
+        : '<span class="m ok">All standard investor-deck sections spotted</span>';
+      $('#deckText').textContent = deck.extractedPitch || '';
+    } else {
+      dr.classList.add('hidden');
+    }
     $('#judges').innerHTML = judges.map(judgeCard).join('');
     requestAnimationFrame(() => requestAnimationFrame(() => $$('.ring .bar').forEach((b) => { b.style.strokeDashoffset = b.dataset.target; })));
 
@@ -217,7 +349,10 @@
     ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
 
     if (fresh) {
+      recordHistory(chair, deck?.company || state.pitch.slice(0, 48));
       sp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      renderHistory();
     }
   }
 
@@ -312,6 +447,7 @@
       toast(`Verdict changed to ${c.decision}!`);
     }
     $('#spotKicker').textContent = `Panel verdict, ${c.average}/10 average, ${ins}/3 judges in`;
+    updateLatestHistory(c);
   }
 
   // ---------- Voice (Gemini TTS with bulletproof unlock + browser fallback) ----------
@@ -437,6 +573,47 @@
     const { judges, chair } = state.result;
     const txt = `PitchSlap verdict: ${chair.decision} (${chair.average}/10, LARP meter ${chair.larpMeter}%)\n${chair.headline}\n\n${judges.map((j) => `${j.name} (${j.score}/10): "${j.roast}"`).join('\n')}\n\nBetter pitch: ${chair.betterPitch}\n${location.origin}`;
     try { await navigator.clipboard.writeText(txt); toast('Roast copied. Go share it.'); } catch { toast('Copy failed, select the text manually.'); }
+  });
+
+  // ---------- Pricing & Waitlist ----------
+  $$('.plan-btn').forEach((b) => b.addEventListener('click', () => {
+    const plan = b.dataset.plan;
+    if (plan === 'free') {
+      $('#pitchCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      pitchEl.focus();
+      return;
+    }
+    $('#wlPlan').value = plan;
+    $('#waitlist').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('#wlEmail').focus();
+  }));
+  $('#waitlist').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const emailEl = $('#wlEmail');
+    const msgEl = $('#wlMsg');
+    const email = emailEl.value.trim();
+    const plan = $('#wlPlan').value;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      msgEl.className = 'muted wl-msg err';
+      msgEl.textContent = 'Enter a valid email address.';
+      emailEl.focus();
+      return;
+    }
+    const btn = $('button[type="submit"]', $('#waitlist'));
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/waitlist', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, plan }) });
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || 'Could not save your spot.');
+      msgEl.className = 'muted wl-msg ok';
+      msgEl.textContent = `You're on the ${plan === 'cohort' ? 'Cohort pilot' : plan === 'founder' ? 'Founder Pro' : 'updates'} list (${email}). We'll reach out shortly.`;
+      emailEl.value = '';
+    } catch (err) {
+      msgEl.className = 'muted wl-msg err';
+      msgEl.textContent = err.message || 'Could not reach the server. Try again in a moment.';
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   // ---------- Auto-Pilot Tour ----------

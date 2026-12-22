@@ -1,59 +1,62 @@
 # PitchSlap — Three AI judges. Zero mercy.
 
-> Get your startup pitch roasted by a live multi-agent AI panel **before** the real judges do.
-> Built solo in 6 hours at **LARPATHON** (Dec 22, 2026).
+> Get your startup pitch and investor deck roasted by a live multi-agent AI panel **before** the real judges do.
+> Built for **Agora Edtech Sprint (HCM) / VisionTech Hackathon** (Dec 2026).
 
-**Live:** https://pitchsl.app · **Demo video:** _add link_ · **Auto-Pilot tour:** https://pitchsl.app/?tour=1
+**Investor Deck:** `/deck.html` (10-slide web deck, printable to PDF) · **Business Model:** [BUSINESS_MODEL.md](BUSINESS_MODEL.md) · **Auto-Pilot Tour:** `/?tour=1`
 
 ## What it does
 
-Paste a pitch (or tap a preset). Three independent AI judge agents score it in parallel, roast it **out loud in their own neural voices**, and vote. A fourth chair agent, **The Gavel**, issues the ruling (**FUND / PIVOT / LARP**), a **LARP Meter**, the top 3 fixes and a rewritten pitch. Then:
+Upload a **PDF pitch deck**, **snap a photo of a slide**, or paste your pitch. A multimodal **Deck Reader** extracts your claims and flags missing investor sections. Then three independent AI judge agents score it in parallel, roast it **out loud in their own neural voices**, and vote. A chair agent, **The Gavel**, issues the ruling (**FUND / PIVOT / LARP**), a **LARP Meter**, the top 3 fixes, and a rewritten pitch.
 
-- **Clap Back:** answer any judge's tough question; that judge re-scores you live and the verdict can flip.
-- **Auto-Fix & Re-Roast:** one click swaps in the Gavel's rewrite and re-runs the panel, so you can watch your score climb.
-- **Hear the Panel:** each judge speaks with a distinct Gemini TTS voice (Charon, Kore, Puck), and the Gavel speaks with Despina.
-- **Worldwide:** judges adapt to your market (Nigeria, India, UK, EU, UAE... or type your own city).
-- **Demo-proof:** cached rulings and an offline heuristic panel mean it never dead-ends, even if the API fails.
+- **Multimodal Deck Reader:** Upload PDF decks (up to 3 MB) or phone slide photos; PitchSlap summarizes what the judges saw and lists missing sections (Traction, Business Model, Competition, Ask, etc.).
+- **Clap Back:** Answer any judge's tough question; that judge re-scores you live (`-1` to `+2`) and the verdict can flip in real time.
+- **Score History & Auto-Fix:** One click swaps in The Gavel's rewrite, re-runs the panel, and plots your score climb across versions in `localStorage`.
+- **Hear the Panel:** Distinct Gemini TTS voices per judge (Charon, Kore, Puck) plus Despina for The Gavel, with automatic browser TTS fallback.
+- **Commercial Ready:** Built-in Freemium + B2B Cohort pricing, live waitlist capture (`POST /api/waitlist`), and a 10-slide investor deck at `/deck.html`.
+- **Demo-Proof:** Cached rulings and an offline heuristic panel ensure zero dead ends if an API fails.
 
-| Judge | Lens |
-|---|---|
-| Vex Moneta, The Shark VC | Market, business model, moat, can it return a fund |
-| Ada Kernel, Principal Engineer | Feasibility, "is the AI real or a wrapper", the LARP detector |
-| Mo Everyday, The Real User | Would a normal human get it in 5 seconds, pay, and keep using it |
-| The Gavel, Chair | Synthesizes, decides, rewrites |
+| Agent | Role & Lens |
+| :--- | :--- |
+| Deck Reader | Multimodal PDF/slide extraction + missing investor-section audit |
+| Vex Moneta (Shark VC) | Market size, business model, pricing, moat, return potential |
+| Ada Kernel (Principal Engineer) | Technical feasibility, AI wrapper / LARP detection, scalability |
+| Mo Everyday (Real User) | 5-second clarity, real customer pain, willingness to pay |
+| The Gavel (Chair) | Synthesizes all three judges, delivers fixes & rewritten pitch |
 
 ## Architecture
 
-```
-Browser (vanilla JS, PWA, Web Audio)
+```text
+Browser (vanilla JS PWA, Web Audio, Canvas image downscaler, localStorage history)
    │ POST /api/roast
    ▼
-Stage 1  ─ 3 judge agents in parallel (Gemini 2.5 Flash, persona + lens, responseSchema JSON)
-Stage 2  ─ deterministic panel math → average, votes, LARP meter, FUND/PIVOT/LARP
-Stage 3  ─ chair agent synthesizes notes → headline, fixes, rewritten pitch
-   │ POST /api/rebut  → single judge re-scores a founder's answer (bounded -1..+2)
-   │ POST /api/speak  → Gemini 2.5 Flash TTS → PCM → WAV, one voice per judge
+Stage 0  ─ Deck Reader agent (multimodal Gemini PDF/image → faithful summary + missing sections)
+Stage 1  ─ 3 judge agents in parallel (Gemini 3.5 Flash-Lite, persona + lens, responseSchema JSON)
+Stage 2  ─ Deterministic panel math → average, votes, LARP meter, FUND / PIVOT / LARP
+Stage 3  ─ Chair agent synthesizes notes → headline, top fixes, rewritten pitch
+   │ POST /api/rebut    → single judge re-scores a founder's answer (bounded -1..+2)
+   │ POST /api/speak    → Gemini TTS → 24 kHz PCM → WAV, one voice per judge
+   │ POST /api/waitlist → captures early-access & Cohort pilot leads
 ```
 
-- Zero npm dependencies. Static `public/` and Vercel serverless functions in `api/`.
-- Model fallback chain (`gemini-2.5-flash` → `gemini-flash-latest` → `gemini-2.5-flash-lite`), 1 retry on 429/5xx, timeouts.
-- Prompt-injection hardening: the pitch is treated strictly as data, and output is enforced with a JSON schema and server-side clamps.
-- Scores are clamped and normalized server-side, and all output is HTML-escaped client-side.
+- **Zero npm dependencies.** Static frontend in `public/` and Vercel serverless functions in `api/`.
+- **Reliability & Security:** Model fallback chain, retries on 429/5xx, timeouts, prompt-injection isolation, base64/size validation, server-side clamping, and client-side HTML escaping.
 
 ## Run locally
 
 ```bash
 echo GEMINI_API_KEY=your_key > .env.local
-npm run dev      # http://localhost:3000
+npm run dev      # http://localhost:3000  (deck at http://localhost:3000/deck.html)
 npm test         # node --test
 ```
 
 ## Deploy
 
-Import the repo in Vercel, set `GEMINI_API_KEY`, and deploy. Optional: `GEMINI_MODEL`, `GEMINI_TTS_MODEL`.
+Import the repository in Vercel, set `GEMINI_API_KEY` (and optionally `WAITLIST_WEBHOOK_URL`), and deploy.
 
-## AI used
+## Third-Party Acknowledgements
 
-- **Google Gemini 2.5 Flash:** 4 agent calls per roast (3 judges + chair), structured output.
-- **Google Gemini 2.5 Flash Preview TTS:** 4 prebuilt voices (Charon, Kore, Puck, Despina).
-- Browser `speechSynthesis` as an automatic voice fallback.
+- **Google Gemini API** (`gemini-3.5-flash-lite` with fallback chain, `gemini-3.8-flash-tts` / `gemini-2.5-flash-preview-tts`)
+- **Google Fonts** (`Inter`, `Space Grotesk`)
+- **Browser Web APIs** (Web Audio, `speechSynthesis`, Canvas, `localStorage`, Print CSS)
+- **Node.js** built-ins & **Vercel** serverless runtime (zero external npm packages)

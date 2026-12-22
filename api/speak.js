@@ -1,5 +1,5 @@
 import { VOICES, cleanText, pcmToWav } from './_core.js';
-import { callGemini, readBody } from './_gemini.js';
+import { callGemini, readBody, ttsModels } from './_gemini.js';
 
 const STYLE = {
   Despina: 'Speak warmly and calmly like a trusted friend announcing a verdict. Pause gently at commas, take a full beat at periods and ellipses, emphasize numbers naturally, never rush',
@@ -15,15 +15,26 @@ export default async function handler(req, res) {
   const voice = VOICES.includes(b.voice) ? b.voice : 'Despina';
   if (!text) return res.status(400).json({ error: 'Nothing to say.' });
   try {
-    const data = await callGemini(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts', {
+    const body = {
       contents: [{ parts: [{ text: `${STYLE[voice]}: ${text}` }] }],
       generationConfig: {
         responseModalities: ['AUDIO'],
         speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
       },
-    }, 30000);
-    const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
-    if (!part) throw Object.assign(new Error('No audio returned'), { status: 502 });
+    };
+    let part, lastErr;
+    for (const model of ttsModels()) {
+      try {
+        const data = await callGemini(model, body, 30000);
+        part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+        if (part) break;
+        lastErr = new Error(`${model}: no audio returned`);
+      } catch (e) {
+        lastErr = e;
+        if (e.status === 401 || e.status === 403) break;
+      }
+    }
+    if (!part) throw lastErr || new Error('No audio returned');
     const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
     const wav = pcmToWav(Buffer.from(part.inlineData.data, 'base64'), rate);
     res.setHeader('Content-Type', 'audio/wav');

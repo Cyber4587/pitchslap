@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PitchSlap — Investor Pitch Deck</title>
+  <meta name="description" content="10-slide investor pitch deck for PitchSlap — AI multi-agent pitch rehearsal and demo-day readiness platform." />
+  <meta name="theme-color" content="#07090f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07090f;
+      --surface: #0d1220;
+      --surface-2: #111830;
+      --border: #1c2540;
+      --text: #e6ebff;
+      --muted: #8f9abf;
+      --cobalt: #4f7cff;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --font: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      --display: 'Space Grotesk', var(--font);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.55 var(--font);
+      min-height: 100vh;
+    }
+    .deck-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px clamp(16px, 4vw, 40px);
+      background: rgba(7, 9, 15, .88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font: 700 18px var(--display); }
+    .brand b { color: var(--cobalt); }
+    .bar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); text-decoration: none;
+      font: 600 14px var(--font); cursor: pointer;
+    }
+    .btn:hover { border-color: var(--cobalt); }
+    .btn.primary { background: linear-gradient(135deg, #4f7cff, #10b981); border: 0; color: #050811; font-weight: 700; }
+    .deck-wrap { width: min(1080px, 100%); margin: 0 auto; padding: 28px clamp(14px, 3vw, 32px) 60px; display: grid; gap: 28px; }
+    .slide {
+      position: relative;
+      min-height: 540px;
+      padding: clamp(24px, 4vw, 48px);
+      border-radius: 22px;
+      border: 1px solid var(--border);
+      background:
+        radial-gradient(640px 360px at 95% 0%, rgba(79, 124, 255, .14), transparent 65%),
+        radial-gradient(500px 320px at 0% 100%, rgba(16, 185, 129, .10), transparent 65%),
+        linear-gradient(180deg, rgba(17, 24, 48, .96), rgba(13, 18, 32, .98));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .38);
+    }
+    .slide-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(79, 124, 255, .14); border: 1px solid rgba(79, 124, 255, .35);
+      color: #b9c8ff; font: 700 12px var(--display); letter-spacing: .08em; text-transform: uppercase;
+    }
+    .num { font: 700 13px var(--display); color: var(--muted); letter-spacing: .08em; }
+    h1, h2 { margin: 0; font-family: var(--display); letter-spacing: -.02em; }
+    h1 { font-size: clamp(34px, 5vw, 56px); line-height: 1.06; }
+    h2 { font-size: clamp(26px, 3.4vw, 38px); line-height: 1.15; }
+    .grad { background: linear-gradient(90deg, #7c9cff, #34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { margin: 12px 0 0; font-size: clamp(16px, 1.9vw, 20px); color: #c9d1ee; max-width: 72ch; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .box {
+      padding: 18px 20px; border-radius: 16px;
+      background: rgba(7, 9, 15, .58); border: 1px solid var(--border);
+    }
+    .box.accent { border-color: rgba(16, 185, 129, .45); background: rgba(16, 185, 129, .08); }
+    .box.cobalt { border-color: rgba(79, 124, 255, .5); background: rgba(79, 124, 255, .09); }
+    .box h3 { margin: 0 0 8px; font: 700 17px var(--display); color: var(--text); }
+    .box p { margin: 0; color: #c5ceec; font-size: 15px; }
+    .big { font: 700 34px/1.1 var(--display); color: #6ee7b7; margin: 0 0 6px; }
+    .big.blue { color: #93b4ff; }
+    .big.amber { color: #fcd34d; }
+    ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 7px; color: #d6dcf5; font-size: 15px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+    th { color: #93b4ff; font-family: var(--display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
+    .slide-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); border-top: 1px solid rgba(28, 37, 64, .7); padding-top: 12px; }
+    .note { font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+    @media (max-width: 780px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .slide { min-height: auto; }
+    }
+    @page { size: landscape; margin: 0.35in; }
+    @media print {
+      body { background: #07090f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .deck-bar { display: none !important; }
+      .deck-wrap { width: 100%; padding: 0; gap: 0; }
+      .slide {
+        min-height: 6.8in;
+        border-radius: 14px;
+        box-shadow: none;
+        break-after: page;
+        page-break-after: always;
+      }
+      .slide:last-child { break-after: auto; page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <a href="/" class="brand">
+      <img src="/favicon.svg" alt="" width="28" height="28" />
+      <span>Pitch<b>Slap</b></span>
+    </a>
+    <div class="bar-actions">
+      <span class="num" id="slideCounter">10 slides · Print to save as PDF</span>
+      <a href="/" class="btn">Open Live App</a>
+      <button type="button" class="btn primary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="deck-wrap">
+    <!-- Slide 1: Cover -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Investor Deck · VisionTech / Agora Edtech Sprint</span>
+        <span class="num">01 / 10</span>
+      </div>
+      <div>
+        <h1>Pitch<span class="grad">Slap</span></h1>
+        <p class="lead">The live multi-agent AI pitch rehearsal room that stress-tests startup pitches and investor decks out loud — before real judges, investors, or demo-day audiences do.</p>
+        <div class="grid-3" style="margin-top:26px">
+          <div class="box cobalt"><h3>Multimodal Deck Reader</h3><p>Uploads PDF decks or phone photos of slides and flags missing investor sections.</p></div>
+          <div class="box"><h3>3 Independent AI Judges</h3><p>Shark VC, Principal Engineer, and Real User score in parallel with neural voices.</p></div>
+          <div class="box accent"><h3>Measurable Score Climb</h3><p>Live Q&amp;A Clap-Backs, 1-click pitch rewrites, and versioned score history.</p></div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>pitchsl.app · Built with Google Gemini</span>
+        <span>Press Print / Save PDF to export slides</span>
+      </div>
+    </section>
+
+    <!-- Slide 2: Problem -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">The Problem</span>
+        <span class="num">02 / 10</span>
+      </div>
+      <div>
+        <h2>Founders and students rehearse in an <span class="grad">echo chamber.</span></h2>
+        <p class="lead">Most early-stage founders, university incubator teams, and hackathon builders pitch for the first time when the stakes are already live.</p>
+        <div class="grid-3" style="margin-top:22px">
+          <div class="box">
+            <p class="big amber">Polite friends</p>
+            <p>Peers and generic chatbots flatter weak pitches instead of exposing missing unit economics, technical gaps, or unclear customer pain.</p>
+          </div>
+          <div class="box">
+            <p class="big blue">Scarce mentors</p>
+            <p>Accelerators, entrepreneurship courses, and hackathons cannot give every student team 1-on-1 mock panels with a VC, engineer, and customer.</p>
+          </div>
+          <div class="box">
+            <p class="big" style="color:#fca5a5">High-stakes Q&amp;A</p>
+            <p>Teams rarely fail on their opening script — they stall when a judge asks one sharp follow-up question about moat, pricing, or feasibility.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Problem</span><span>02 / 10</span></div>
+    </section>
+
+    <!-- Slide 3: Solution -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">The Solution</span>
+        <span class="num">03 / 10</span>
+      </div>
+      <div>
+        <h2>Three AI judges. <span class="grad">Zero mercy.</span> Real fixes in 10 seconds.</h2>
+        <div class="grid-2" style="margin-top:20px">
+          <div class="box cobalt">
+            <h3>Multi-Perspective Panel</h3>
+            <ul>
+              <li><b>Vex Moneta (Shark VC):</b> Market size, pricing, moat, return potential.</li>
+              <li><b>Ada Kernel (Principal Engineer):</b> Feasibility, wrapper detection, technical risk.</li>
+              <li><b>Mo Everyday (Real User):</b> 5-second clarity, real pain, willingness to pay.</li>
+              <li><b>The Gavel (Chair):</b> Synthesizes all three into top fixes and a rewritten pitch.</li>
+            </ul>
+          </div>
+          <div class="box accent">
+            <h3>Active Rehearsal Loop</h3>
+            <ul>
+              <li><b>Upload PDF or snap a slide:</b> Deck Reader extracts claims and lists missing sections.</li>
+              <li><b>Hear the panel out loud:</b> 4 distinct neural voices create real demo-day pressure.</li>
+              <li><b>Clap Back live:</b> Answer each judge's toughest question to raise your score in real time.</li>
+              <li><b>Auto-Fix &amp; track progress:</b> Re-roast improved versions and watch your score climb.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Solution</span><span>03 / 10</span></div>
+    </section>
+
+    <!-- Slide 4: Product & Golden Demo -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Product Walkthrough</span>
+        <span class="num">04 / 10</span>
+      </div>
+      <div>
+        <h2>60-second <span class="grad">rehearsal-to-readiness</span> workflow</h2>
+        <div class="grid-4" style="margin-top:20px">
+          <div class="box">
+            <p class="big blue">1</p>
+            <h3>Input Pitch or Deck</h3>
+            <p>Paste text, upload a PDF deck (up to 3 MB), or snap a photo of a slide on mobile. Pick target market &amp; roast heat.</p>
+          </div>
+          <div class="box">
+            <p class="big amber">2</p>
+            <h3>Live Panel Ruling</h3>
+            <p>3 judge agents score 1–10, vote IN/OUT, and deliver specific roasts + red flags. Deterministic math computes FUND / PIVOT / LARP.</p>
+          </div>
+          <div class="box">
+            <p class="big" style="color:#f472b6">3</p>
+            <h3>Voiced Q&amp;A Clap-Back</h3>
+            <p>Hear each judge in their own voice, answer their follow-up question, and watch scores and verdicts flip live.</p>
+          </div>
+          <div class="box accent">
+            <p class="big">4</p>
+            <h3>Auto-Fix &amp; Scorecard</h3>
+            <p>Apply The Gavel's rewrite, track improvement on the progress chart, and print a clean 1-page scorecard.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Live MVP ready at /</span><span>04 / 10</span></div>
+    </section>
+
+    <!-- Slide 5: Technical Architecture -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Technical Implementation</span>
+        <span class="num">05 / 10</span>
+      </div>
+      <div>
+        <h2>Not a single-prompt wrapper: <span class="grad">5-stage agent architecture</span></h2>
+        <div class="grid-2" style="margin-top:18px">
+          <div class="box">
+            <h3>Deterministic + Agentic Pipeline</h3>
+            <ul>
+              <li><b>Stage 0 (Deck Reader):</b> Multimodal Gemini reads PDF/image bytes into a faithful summary + missing-section audit.</li>
+              <li><b>Stage 1 (Parallel Judges):</b> 3 isolated agents run concurrently via <code>Promise.allSettled</code> with strict JSON schemas.</li>
+              <li><b>Stage 2 (Deterministic Math):</b> Explainable server-side formula computes average, votes, LARP Meter, and FUND/PIVOT/LARP.</li>
+              <li><b>Stage 3 (Chair &amp; Rebuttal):</b> Synthesizes fixes and bounds Q&amp;A score swings (-1 to +2) server-side.</li>
+              <li><b>Stage 4 (Neural TTS):</b> 24 kHz PCM wrapped into RIFF/WAVE for Web Audio playback with browser TTS fallback.</li>
+            </ul>
+          </div>
+          <div class="box cobalt">
+            <h3>Production Engineering</h3>
+            <ul>
+              <li><b>Zero npm dependencies:</b> Pure Node serverless functions + vanilla JS PWA for instant cold starts and low hosting cost.</li>
+              <li><b>Resilience:</b> Model fallback chain, retries on 429/5xx, timeouts, and an offline heuristic panel so demos never dead-end.</li>
+              <li><b>Security:</b> Prompt-injection data isolation, base64/size validation, HTML escaping, and server-side score clamping.</li>
+              <li><b>Tested:</b> Automated <code>node --test</code> suite verifying JSON extraction, scoring math, deck validation, email checks, and WAV encoding.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Architecture</span><span>05 / 10</span></div>
+    </section>
+
+    <!-- Slide 6: Market Opportunity -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Market Opportunity</span>
+        <span class="num">06 / 10</span>
+      </div>
+      <div>
+        <h2>Serving founders, <span class="grad">EdTech cohorts,</span> and accelerators globally</h2>
+        <div class="grid-3" style="margin-top:20px">
+          <div class="box">
+            <p class="big blue">B2C Founders</p>
+            <h3>Self-Serve Builders</h3>
+            <p>Pre-seed founders, indie hackers, and hackathon participants preparing pitches and decks worldwide (multi-region market lens built in).</p>
+          </div>
+          <div class="box cobalt">
+            <p class="big">B2B EdTech</p>
+            <h3>Universities &amp; Bootcamps</h3>
+            <p>Business schools, entrepreneurship courses, and coding bootcamps running capstone demo days for 50–500 students per term.</p>
+          </div>
+          <div class="box accent">
+            <p class="big amber">Accelerators</p>
+            <h3>Incubators &amp; Hackathons</h3>
+            <p>Accelerator cohorts and online hackathons needing scalable pre-screening, pitch coaching, and demo-day readiness tracking.</p>
+          </div>
+        </div>
+        <p class="note">Note: Bottom-up target sizing to validate in pilot phase — e.g. 500 Founder Pro subscribers ($12/mo) + 25 Cohort accounts ($249/mo) = ~$12.2k MRR (~$146k ARR) initial milestone.</p>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Market</span><span>06 / 10</span></div>
+    </section>
+
+    <!-- Slide 7: Business Model -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Business Model &amp; Unit Economics</span>
+        <span class="num">07 / 10</span>
+      </div>
+      <div>
+        <h2>High-margin <span class="grad">Freemium + B2B Cohort SaaS</span></h2>
+        <div class="grid-3" style="margin-top:18px">
+          <div class="box">
+            <h3>Free — $0</h3>
+            <p>3 text roasts/day, browser voice, shareable roast cards. Acts as the viral acquisition engine.</p>
+          </div>
+          <div class="box cobalt">
+            <h3>Founder Pro — $12/mo</h3>
+            <p>Unlimited roasts &amp; Clap-Backs, PDF/slide-photo Deck Reader, neural judge voices, score history, printable scorecards.</p>
+          </div>
+          <div class="box accent">
+            <h3>Cohort — $249/mo</h3>
+            <p>Up to 50 founders/students, custom judge rubrics &amp; personas, organizer readiness dashboard, CSV/PDF reports.</p>
+          </div>
+        </div>
+        <div class="box" style="margin-top:14px">
+          <h3>Unit Economics (Assumptions to Validate)</h3>
+          <p>Using Gemini Flash-Lite + Flash TTS, estimated inference cost is <b>~$0.01–$0.03 per full roast</b>. At 40 roasts/month per Pro user (~$0.80–$1.20 COGS) on a $12/mo plan, target gross margin is <b>~85–90%</b>; zero-dependency serverless hosting keeps fixed infra minimal.</p>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Business Model</span><span>07 / 10</span></div>
+    </section>
+
+    <!-- Slide 8: Go-To-Market -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Go-To-Market Strategy</span>
+        <span class="num">08 / 10</span>
+      </div>
+      <div>
+        <h2>Viral roast loops <span class="grad">feed B2B cohort deals.</span></h2>
+        <div class="grid-3" style="margin-top:20px">
+          <div class="box">
+            <h3>1. Built-In Virality</h3>
+            <p>Founders love sharing brutal, funny AI roasts and LARP Meter scores on X, LinkedIn, and Discord — every shared roast links back to PitchSlap.</p>
+          </div>
+          <div class="box cobalt">
+            <h3>2. Hackathon &amp; Campus Wedges</h3>
+            <p>Offer free sponsored Cohort access to student hackathons and university pitch competitions in exchange for co-branding and organizer feedback.</p>
+          </div>
+          <div class="box accent">
+            <h3>3. Accelerator Pilots</h3>
+            <p>Convert hackathon and incubator organizers onto the $249/mo Cohort plan with custom rubrics and demo-day readiness tracking.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Go-To-Market</span><span>08 / 10</span></div>
+    </section>
+
+    <!-- Slide 9: Competitive Landscape -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Competitive Advantage</span>
+        <span class="num">09 / 10</span>
+      </div>
+      <div>
+        <h2>Why PitchSlap beats <span class="grad">generic chatbots &amp; static checklists</span></h2>
+        <div class="box" style="margin-top:16px">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th>Generic LLM Chat</th>
+                <th>Human Mentor / Coach</th>
+                <th>PitchSlap</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Independent multi-role lenses</td><td>Single blended voice</td><td>Rarely 3 at once</td><td><b>3 parallel agents + Chair</b></td></tr>
+              <tr><td>PDF deck &amp; slide-photo audit</td><td>Manual prompting</td><td>Slow turnaround</td><td><b>Built-in Deck Reader + missing-section check</b></td></tr>
+              <tr><td>Explainable scoring &amp; progress</td><td>Inconsistent</td><td>Subjective</td><td><b>Deterministic math + versioned score chart</b></td></tr>
+              <tr><td>Live voiced Q&amp;A pressure</td><td>Text only</td><td>Hard to schedule</td><td><b>4 neural voices + live Clap-Back re-scoring</b></td></tr>
+              <tr><td>Cost &amp; speed</td><td>$20/mo, polite bias</td><td>$150+/hr, days</td><td><b>$0–$12/mo, ~10 seconds</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="slide-foot"><span>PitchSlap · Differentiation</span><span>09 / 10</span></div>
+    </section>
+
+    <!-- Slide 10: Roadmap & Ask -->
+    <section class="slide">
+      <div class="slide-top">
+        <span class="kicker">Roadmap &amp; The Ask</span>
+        <span class="num">10 / 10</span>
+      </div>
+      <div>
+        <h2>From working MVP to <span class="grad">category-defining pitch studio</span></h2>
+        <div class="grid-2" style="margin-top:18px">
+          <div class="box">
+            <h3>90-Day Roadmap</h3>
+            <ul>
+              <li><b>Month 1:</b> Launch Founder Pro waitlist, user accounts, cloud deck history, and shareable roast card links.</li>
+              <li><b>Month 2:</b> Ship Cohort dashboard with custom judge personas/rubrics for 5 pilot universities &amp; accelerators.</li>
+              <li><b>Month 3:</b> Add live microphone pitch delivery (pacing, filler words, Q&amp;A interruptions) and Stripe billing.</li>
+            </ul>
+          </div>
+          <div class="box accent">
+            <h3>What We Are Looking For</h3>
+            <ul>
+              <li><b>Pilot Partners:</b> 3–5 university entrepreneurship programs, EdTech cohorts, or accelerators to test Cohort mode.</li>
+              <li><b>Mentorship &amp; Incubation:</b> VisionTech startup support and investor intros to scale B2B distribution.</li>
+              <li><b>Try It Live:</b> Test the working MVP now — attach your own PDF deck or click Auto-Pilot.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot">
+        <span>PitchSlap · Built by Bill Collins (Cyber4587)</span>
+        <span>Thank you — Questions?</span>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

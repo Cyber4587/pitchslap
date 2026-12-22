@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, pcmToWav } from '../api/_core.js';
+import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, pcmToWav, normalizeDeck, normalizeDeckSummary, isValidEmail } from '../api/_core.js';
 
 test('extractJSON handles fences and prose', () => {
   assert.deepEqual(extractJSON('```json\n{"a":1}\n```'), { a: 1 });
@@ -38,4 +38,22 @@ test('pcmToWav writes valid header', () => {
   assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
   assert.equal(wav.readUInt32LE(40), 100);
   assert.equal(wav.length, 144);
+});
+
+test('normalizeDeck validates mime, base64, and size', () => {
+  assert.equal(normalizeDeck(null), null);
+  const ok = normalizeDeck({ mimeType: 'application/pdf', data: 'data:application/pdf;base64,JVBERi0xLjQ=' });
+  assert.equal(ok.mimeType, 'application/pdf');
+  assert.equal(ok.data, 'JVBERi0xLjQ=');
+  assert.throws(() => normalizeDeck({ mimeType: 'text/plain', data: 'aGVsbG8=' }), /PDF, PNG, JPG or WEBP/);
+  assert.throws(() => normalizeDeck({ mimeType: 'image/png', data: 'not valid base64!!!' }), /corrupted/);
+});
+
+test('normalizeDeckSummary and isValidEmail', () => {
+  const s = normalizeDeckSummary({ company: 'Acme', slides: 500, missing: ['Traction', '', 'Ask'] });
+  assert.equal(s.company, 'Acme');
+  assert.equal(s.slides, 200);
+  assert.deepEqual(s.missing, ['Traction', 'Ask']);
+  assert.equal(isValidEmail('founder@startup.io'), true);
+  assert.equal(isValidEmail('bad-email'), false);
 });

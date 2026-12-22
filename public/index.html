@@ -37,6 +37,13 @@
       <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
       <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
       <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="i-clip" viewBox="0 0 24 24"><path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></symbol>
+      <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></symbol>
+      <symbol id="i-trend" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
     </defs>
   </svg>
 
@@ -48,6 +55,8 @@
       <span>Pitch<b>Slap</b></span>
     </a>
     <div class="top-actions">
+      <a href="#pricing" class="btn ghost sm nav-link">Pricing</a>
+      <a href="/deck.html" class="btn ghost sm nav-link">Investor deck</a>
       <span id="statusPill" class="pill" title="AI status"><span class="dot"></span><span id="statusText">Checking AI</span></span>
       <button id="tourBtn" class="btn ghost sm" type="button"><svg class="ic"><use href="#i-compass"/></svg><span>Auto-Pilot</span></button>
     </div>
@@ -67,6 +76,13 @@
       </div>
       <label for="pitch" class="sr-only">Your pitch</label>
       <textarea id="pitch" rows="5" maxlength="2000" placeholder="e.g. We are building an AI that... for... who currently struggle with... We make money by..."></textarea>
+      <div class="deck-row">
+        <label class="btn ghost sm file-btn" for="deckFile"><svg class="ic"><use href="#i-clip"/></svg><span>Attach pitch deck (PDF or image)</span></label>
+        <input id="deckFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="sr-only" />
+        <label class="btn ghost sm file-btn" for="deckCam"><svg class="ic"><use href="#i-camera"/></svg><span>Snap a slide</span></label>
+        <input id="deckCam" type="file" accept="image/*" capture="environment" class="sr-only" />
+        <span id="deckChip" class="deck-chip hidden"><svg class="ic"><use href="#i-file"/></svg><span id="deckName"></span><button type="button" id="deckClear" aria-label="Remove deck"><svg class="ic"><use href="#i-x"/></svg></button></span>
+      </div>
       <div class="controls">
         <div class="control">
           <label for="region" class="label"><svg class="ic"><use href="#i-globe"/></svg> Market</label>
@@ -99,6 +115,16 @@
           <button class="btn ghost sm" id="jumpVerdictBtn" type="button"><svg class="ic"><use href="#i-arrow-down"/></svg><span>See Fixes</span></button>
         </div>
       </div>
+    </section>
+
+    <section id="deckRead" class="card deck-read hidden" aria-label="What the Deck Reader saw">
+      <div class="section-head">
+        <h2><svg class="ic"><use href="#i-eye"/></svg> What the Deck Reader saw</h2>
+        <p class="muted" id="deckMeta"></p>
+      </div>
+      <p class="better" id="deckOneLiner"></p>
+      <div id="deckMissing" class="missing"></div>
+      <details><summary>Extracted pitch the judges evaluated</summary><p id="deckText" class="elevator"></p></details>
     </section>
 
     <section id="panel" class="panel-section" aria-label="Judges">
@@ -149,6 +175,10 @@
           <p class="elevator" id="vElevator"></p>
         </div>
       </div>
+      <div class="history" id="historyBox">
+        <h4><svg class="ic"><use href="#i-trend"/></svg> Your progress <span class="muted" id="historyNote"></span></h4>
+        <div class="bars" id="historyBars"></div>
+      </div>
       <div class="verdict-actions">
         <button class="btn primary" id="autoFixBtn" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Roast</span></button>
         <button class="btn ghost" id="hearVerdictBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Verdict</span></button>
@@ -157,12 +187,51 @@
       </div>
     </section>
 
+    <section class="pricing" id="pricing" aria-label="Pricing">
+      <div class="section-head">
+        <h2><svg class="ic"><use href="#i-rocket"/></svg> Pricing</h2>
+        <p class="muted">Free to try. Paid plans for founders who pitch for real, and for the programs that judge them.</p>
+      </div>
+      <div class="plans">
+        <article class="plan">
+          <h3>Free</h3>
+          <p class="price"><b>$0</b></p>
+          <ul><li>3 roasts per day</li><li>Text pitches</li><li>Browser voice</li></ul>
+          <button class="btn ghost plan-btn" data-plan="free" type="button">Start roasting</button>
+        </article>
+        <article class="plan featured">
+          <span class="tag">Most popular</span>
+          <h3>Founder Pro</h3>
+          <p class="price"><b>$12</b>/month</p>
+          <ul><li>Unlimited roasts and clap-backs</li><li>PDF deck and slide-photo reading</li><li>Neural judge voices</li><li>Score history and printable scorecards</li></ul>
+          <button class="btn primary plan-btn" data-plan="founder" type="button">Join the waitlist</button>
+        </article>
+        <article class="plan">
+          <h3>Cohort</h3>
+          <p class="price"><b>$249</b>/month</p>
+          <ul><li>For accelerators, universities and hackathons</li><li>Up to 50 founders, organiser dashboard</li><li>Custom judge personas and rubrics</li><li>Demo-day readiness ranking</li></ul>
+          <button class="btn ghost plan-btn" data-plan="cohort" type="button">Book a pilot</button>
+        </article>
+      </div>
+      <form class="card waitlist" id="waitlist" novalidate>
+        <div class="wl-fields">
+          <label class="sr-only" for="wlEmail">Email</label>
+          <input id="wlEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@startup.com" required />
+          <label class="sr-only" for="wlPlan">Plan</label>
+          <select id="wlPlan"><option value="founder">Founder Pro</option><option value="cohort">Cohort pilot</option><option value="free">Just updates</option></select>
+          <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"/></svg><span>Get early access</span></button>
+        </div>
+        <p class="muted wl-msg" id="wlMsg">Founding members get Founder Pro at half price for life.</p>
+      </form>
+    </section>
+
     <section class="card inspector" id="inspector" aria-label="How it works">
       <div class="section-head">
         <h2><svg class="ic"><use href="#i-cpu"/></svg> Under the hood</h2>
         <p class="muted">Not a chatbot wrapper: a 3-stage agent pipeline with deterministic scoring.</p>
       </div>
       <div class="pipeline">
+        <div class="stage"><b>0. Deck Reader agent</b><span>Multimodal Gemini reads PDF decks or slide photos into a faithful summary</span></div>
         <div class="stage"><b>1. Parallel judge agents</b><span>3 Gemini agents, separate personas and lenses, structured JSON schema output</span></div>
         <div class="stage"><b>2. Panel math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
         <div class="stage"><b>3. Chair agent</b><span>Synthesizes the judges, writes fixes and a rewritten pitch</span></div>
@@ -173,7 +242,7 @@
   </main>
 
   <footer class="foot">
-    <p>Built in 6 hours at LARPATHON. Powered by Google Gemini. Roasts are for fun; the fixes are real.</p>
+    <p>PitchSlap · Multi-agent AI pitch rehearsal &amp; deck review. Powered by Google Gemini. <a href="/deck.html" style="color:#93b4ff">Investor deck</a>.</p>
     <button class="btn ghost sm" id="toTop" type="button"><svg class="ic"><use href="#i-arrow-up"/></svg><span>Back to top</span></button>
   </footer>
 
@@ -184,7 +253,7 @@
       <p class="hud-title">The panel is reading your pitch</p>
       <p class="hud-timer"><span id="hudTime">0.0</span>s</p>
       <ol class="hud-steps" id="hudSteps">
-        <li data-s="0">3 judge agents reading in parallel</li>
+        <li data-s="0">Deck Reader and 3 judge agents at work</li>
         <li data-s="1">Scoring and voting</li>
         <li data-s="2">The Gavel writes the ruling</li>
       </ol>

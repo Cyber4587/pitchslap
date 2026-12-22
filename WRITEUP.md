@@ -7,9 +7,9 @@
 **Why:** Every hackathon and accelerator ends with founders getting grilled. PitchSlap is the rehearsal room: honest and funny feedback in about 10 seconds, so you show up with the LARP removed.
 
 **AI models / agents / APIs:**
-- **Google Gemini 2.5 Flash:** 4 agent calls per roast. 3 judge agents run in parallel with separate personas, evaluation lenses and `responseSchema`-enforced JSON. A chair agent then synthesizes their notes. A 5th rebuttal agent re-scores founder answers within bounds (-1 to +2).
+- **Google Gemini 3.5 Flash-Lite:** 4 agent calls per roast. 3 judge agents run in parallel with separate personas, evaluation lenses and `responseSchema`-enforced JSON. A chair agent then synthesizes their notes. A 5th rebuttal agent re-scores founder answers within bounds (-1 to +2).
 - **Deterministic panel math** between the agent stages decides the verdict, so the LARP Meter is explainable and not just the model's mood.
-- **Google Gemini 2.5 Flash Preview TTS:** 4 prebuilt voices (Charon, Kore, Puck, Despina) with per-character style prompting. Raw 24 kHz PCM is wrapped into WAV on the server and played through Web Audio.
+- **Google Gemini 3.8 Flash TTS:** 4 prebuilt voices (Charon, Kore, Puck, Despina) with per-character style prompting. Raw 24 kHz PCM is wrapped into WAV on the server and played through Web Audio.
 - **Reliability:** model fallback chain, retry on 429/5xx, timeouts, prompt-injection hardening, server-side clamping, cached demo rulings and an offline heuristic panel so the demo never dead-ends.
 
 **Stack:** Vanilla JS PWA (mobile-first, zero dependencies) and Vercel serverless functions (Node). `node --test` unit tests cover parsing, scoring and the WAV encoder.
