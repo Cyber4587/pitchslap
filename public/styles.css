@@ -19,7 +19,7 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; overflow-x: hidden; }
 body {
   margin: 0;
   background: var(--bg);
@@ -354,8 +354,14 @@ details summary { cursor: pointer; color: #b9c8ff; font-weight: 600; min-height:
   .fix-grid { grid-template-columns: 1fr; }
   .verdict-actions .btn { flex: 1 1 calc(50% - 10px); }
   .wl-fields select, .wl-fields .btn { flex: 1 1 100%; }
-  .file-btn, #micBtn { flex: 1 1 calc(50% - 8px); }
+  .file-btn, #micBtn { flex: 1 1 calc(50% - 8px); min-width: 0; }
   .pipeline, .meta { grid-template-columns: 1fr; }
+}
+@media (max-width: 420px) {
+  .eyebrow { font-size: 12px; padding: 4px 10px; max-width: 100%; }
+  .chip { max-width: 100%; white-space: normal; }
+  .file-btn, #micBtn { flex: 1 1 100%; }
+  .settings-pills { font-size: 12px; }
 }
 @media (max-height: 500px) and (orientation: landscape) {
   .hero { padding: 18px 0 8px; } h1 { font-size: 34px; }
