@@ -1,0 +1,10 @@
+{
+  "name": "PitchSlap — AI Roast Panel",
+  "short_name": "PitchSlap",
+  "description": "Three AI judges. Zero mercy.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07090f",
+  "theme_color": "#07090f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

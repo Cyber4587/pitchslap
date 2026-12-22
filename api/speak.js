@@ -1,0 +1,36 @@
+import { VOICES, cleanText, pcmToWav } from './_core.js';
+import { callGemini, readBody } from './_gemini.js';
+
+const STYLE = {
+  Despina: 'Speak warmly and calmly like a trusted friend announcing a verdict. Pause gently at commas, take a full beat at periods and ellipses, emphasize numbers naturally, never rush',
+  Charon: 'Speak like a smug, confident venture capitalist delivering a sharp one-liner, with a dramatic pause before the punchline',
+  Kore: 'Speak in a dry, deadpan, unimpressed engineer tone, crisp and precise, with a slight sigh',
+  Puck: 'Speak like a funny, friendly, brutally honest regular person reacting in real time, playful and expressive',
+};
+
+export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  const b = readBody(req);
+  const text = cleanText(b.text, 700);
+  const voice = VOICES.includes(b.voice) ? b.voice : 'Despina';
+  if (!text) return res.status(400).json({ error: 'Nothing to say.' });
+  try {
+    const data = await callGemini(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts', {
+      contents: [{ parts: [{ text: `${STYLE[voice]}: ${text}` }] }],
+      generationConfig: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } },
+      },
+    }, 30000);
+    const part = data?.candidates?.[0]?.content?.parts?.find((p) => p.inlineData?.data);
+    if (!part) throw Object.assign(new Error('No audio returned'), { status: 502 });
+    const rate = Number(/rate=(\d+)/.exec(part.inlineData.mimeType || '')?.[1]) || 24000;
+    const wav = pcmToWav(Buffer.from(part.inlineData.data, 'base64'), rate);
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    return res.status(200).send(wav);
+  } catch (e) {
+    console.error('[speak]', e.message);
+    return res.status(502).json({ error: 'Voice unavailable', detail: e.message.slice(0, 200) });
+  }
+}

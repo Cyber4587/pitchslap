@@ -1,0 +1,41 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, pcmToWav } from '../api/_core.js';
+
+test('extractJSON handles fences and prose', () => {
+  assert.deepEqual(extractJSON('```json\n{"a":1}\n```'), { a: 1 });
+  assert.deepEqual(extractJSON('Sure! {"b":2} hope that helps'), { b: 2 });
+  assert.throws(() => extractJSON('nope'));
+});
+
+test('computePanel decisions', () => {
+  const mk = (s, v) => ({ score: s, vote: v });
+  assert.equal(computePanel([mk(8, 'IN'), mk(7, 'IN'), mk(8, 'OUT')]).decision, 'FUND');
+  assert.equal(computePanel([mk(2, 'OUT'), mk(3, 'OUT'), mk(4, 'OUT')]).decision, 'LARP');
+  assert.equal(computePanel([mk(6, 'IN'), mk(5, 'OUT'), mk(6, 'IN')]).decision, 'PIVOT');
+  const p = computePanel([mk(10, 'IN'), mk(10, 'IN'), mk(10, 'IN')]);
+  assert.ok(p.larpMeter >= 0 && p.larpMeter <= 100);
+});
+
+test('normalizeJudge clamps and fills defaults', () => {
+  const j = normalizeJudge({ score: 99, vote: 'maybe', redFlags: 'one' }, JUDGES[0]);
+  assert.equal(j.score, 10);
+  assert.equal(j.vote, 'OUT');
+  assert.deepEqual(j.redFlags, ['one']);
+  assert.ok(j.roast.length > 0);
+});
+
+test('sanitizers', () => {
+  assert.equal(clamp('x', 1, 10), 1);
+  assert.equal(cleanText('a\u0000b', 10), 'ab');
+  assert.equal(normalizeRegion('Mars', ''), 'Global');
+  assert.equal(normalizeRegion('Custom', 'Lagos'), 'Lagos');
+});
+
+test('pcmToWav writes valid header', () => {
+  const wav = pcmToWav(Buffer.alloc(100));
+  assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
+  assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
+  assert.equal(wav.readUInt32LE(40), 100);
+  assert.equal(wav.length, 144);
+});

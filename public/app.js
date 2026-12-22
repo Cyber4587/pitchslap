@@ -1,0 +1,501 @@
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const icon = (id) => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const DEMOS = window.PITCHSLAP_DEMOS || [];
+  const REGIONS = ['Global', 'United States', 'United Kingdom', 'European Union', 'Nigeria', 'India', 'Canada', 'Australia', 'South Africa', 'Kenya', 'Ghana', 'UAE', 'Singapore', 'Brazil', 'Japan', 'Custom'];
+
+  const AVATARS = {
+    shark: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26c6-2 10-12 14-18 2 6 6 14 14 18"/><path d="M8 30h24"/><rect x="11" y="18" width="7" height="4" rx="1.5"/><rect x="22" y="18" width="7" height="4" rx="1.5"/><path d="M18 20h4"/></svg>',
+    engineer: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="13"/><rect x="11" y="16" width="7" height="6" rx="1"/><rect x="22" y="16" width="7" height="6" rx="1"/><path d="M18 19h4M15 28h10"/></svg>',
+    user: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="13"/><circle cx="15" cy="17" r="1.5" fill="currentColor"/><circle cx="25" cy="17" r="1.5" fill="currentColor"/><path d="M13 24c2 4 12 4 14 0"/></svg>',
+    chair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-gavel"/></svg>',
+  };
+
+  const state = { result: null, pitch: '', intensity: 'savage', live: false, busy: false, playing: false, tour: false, gen: 0 };
+
+  // ---------- Setup ----------
+  const pitchEl = $('#pitch');
+  const regionEl = $('#region');
+  const customEl = $('#customRegion');
+  regionEl.innerHTML = REGIONS.map((r) => `<option value="${esc(r)}">${r === 'Custom' ? 'Custom (type your own)' : esc(r)}</option>`).join('');
+  regionEl.addEventListener('change', () => customEl.classList.toggle('hidden', regionEl.value !== 'Custom'));
+
+  $('#presets').innerHTML = DEMOS.map((d) => `<button type="button" class="chip" role="listitem" data-id="${d.id}">${esc(d.label)}</button>`).join('');
+  $('#presets').addEventListener('click', (e) => {
+    const b = e.target.closest('.chip');
+    if (!b) return;
+    loadPreset(b.dataset.id);
+  });
+  function loadPreset(id) {
+    const d = DEMOS.find((x) => x.id === id);
+    if (!d) return;
+    pitchEl.value = d.pitch;
+    $$('.chip').forEach((c) => c.classList.toggle('on', c.dataset.id === id));
+    if (d.result.meta.region && REGIONS.includes(d.result.meta.region)) regionEl.value = d.result.meta.region;
+    updateCount();
+  }
+
+  const updateCount = () => { $('#count').textContent = `${pitchEl.value.length} / 2000`; };
+  pitchEl.addEventListener('input', () => { updateCount(); $$('.chip').forEach((c) => c.classList.remove('on')); });
+
+  $('#intensity').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.intensity = b.dataset.v;
+    $$('#intensity button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  });
+
+  // ---------- Health ----------
+  fetch('/api/health').then((r) => r.json()).then((h) => {
+    state.live = !!h.ai;
+    $('#statusPill').classList.toggle('live', state.live);
+    $('#statusText').textContent = state.live ? 'Live AI' : 'Demo mode';
+  }).catch(() => { $('#statusText').textContent = 'Demo mode'; });
+
+  // ---------- Roast ----------
+  const toast = (msg, ms = 2600) => {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.remove('hidden');
+    clearTimeout(toast._t);
+    if (ms) toast._t = setTimeout(() => t.classList.add('hidden'), ms);
+  };
+
+  let hudTimer;
+  function hud(on) {
+    const h = $('#hud');
+    if (on) {
+      h.classList.remove('hidden');
+      const t0 = performance.now();
+      setStep(0);
+      hudTimer = setInterval(() => {
+        const s = (performance.now() - t0) / 1000;
+        $('#hudTime').textContent = s.toFixed(1);
+        if (s > 2.5) setStep(1);
+        if (s > 4.5) setStep(2);
+      }, 100);
+    } else {
+      clearInterval(hudTimer);
+      h.classList.add('hidden');
+    }
+  }
+  function setStep(n) {
+    $$('#hudSteps li').forEach((li) => {
+      const s = Number(li.dataset.s);
+      li.classList.toggle('done', s < n);
+      li.classList.toggle('active', s === n);
+    });
+  }
+
+  async function roast(pitchOverride) {
+    if (state.busy) return;
+    const pitch = (pitchOverride ?? pitchEl.value).trim();
+    if (pitch.length < 12) { toast('Give the panel at least one real sentence to roast.'); pitchEl.focus(); return; }
+    stopAudio();
+    state.busy = true;
+    $('#roastBtn').disabled = true;
+    hud(true);
+    const minShow = sleep(1400);
+    let result;
+    try {
+      const ctrl = new AbortController();
+      const to = setTimeout(() => ctrl.abort(), 55000);
+      const r = await fetch('/api/roast', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
+        body: JSON.stringify({ pitch, region: regionEl.value, customRegion: customEl.value, intensity: state.intensity }),
+      });
+      clearTimeout(to);
+      const data = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      result = data;
+    } catch (err) {
+      const demo = DEMOS.find((d) => d.pitch.trim() === pitch);
+      result = demo ? structuredClone(demo.result) : localRoast(pitch);
+      result.meta.mode = demo ? 'cached demo (AI offline)' : 'offline heuristic (AI offline)';
+      toast('Live AI unavailable, showing the offline demo panel.', 3200);
+    }
+    setStep(3);
+    await minShow;
+    hud(false);
+    state.busy = false;
+    $('#roastBtn').disabled = false;
+    state.pitch = pitch;
+    render(result, true);
+  }
+
+  // Simple heuristic fallback so the app never dead-ends if the AI is down.
+  function localRoast(pitch) {
+    const p = pitch.toLowerCase();
+    const buzz = ['blockchain', 'nft', 'quantum', 'web3', 'metaverse', 'revolutionary', 'disrupt', 'synergy', 'ai-powered', 'uber for', 'world'].filter((w) => p.includes(w)).length;
+    const traction = /(\d+)\s*(users|customers|traders|paying|pilot|revenue|mrr)/.test(p) ? 2 : 0;
+    const money = /(\$|n|£|€|₹)\s?\d|per month|subscription|fee|pricing/.test(p) ? 1 : 0;
+    const base = Math.max(1, Math.min(9, 5 + traction + money - buzz * 1.5));
+    const mk = (id, name, role, voice, d, roastLine, flag, fix, q) => {
+      const score = Math.max(1, Math.min(10, Math.round(base + d)));
+      return { id, name, role, voice, score, vote: score >= 6 ? 'IN' : 'OUT', roast: roastLine, strengths: traction ? ['You mention real traction'] : [], redFlags: [flag], fix, question: q };
+    };
+    const judges = [
+      mk('shark', 'Vex Moneta', 'The Shark VC', 'Charon', 0, money ? 'At least you know how you make money. Now make more of it.' : 'I searched this pitch for a business model. Still searching.', money ? 'Unclear market size' : 'No business model mentioned', 'State who pays, how much, and how often.', 'How big can this get in three years?'),
+      mk('engineer', 'Ada Kernel', 'The Principal Engineer', 'Kore', -0.5, buzz ? `I counted ${buzz} buzzwords and zero architecture.` : 'Sounds buildable. Suspiciously reasonable.', buzz ? 'Buzzwords hide the real tech' : 'Defensibility unclear', 'Describe the one technical thing that makes this hard to copy.', 'What is the hardest technical risk?'),
+      mk('user', 'Mo Everyday', 'The Real User', 'Puck', 0.5, pitch.length > 400 ? 'I lost interest halfway through. So will your customers.' : 'I get it. Do I need it? Convince me.', 'Value is not obvious in 5 seconds', 'Lead with the pain the user feels today.', 'Why would I switch from what I use now?'),
+    ];
+    const avg = judges.reduce((a, j) => a + j.score, 0) / 3;
+    const ins = judges.filter((j) => j.vote === 'IN').length;
+    const larpMeter = Math.max(0, Math.min(100, Math.round(100 - avg * 10 + (3 - ins) * 4 - 6)));
+    const decision = avg >= 7 && ins >= 2 ? 'FUND' : avg < 4.5 || ins === 0 ? 'LARP' : 'PIVOT';
+    return {
+      judges,
+      chair: { headline: `${decision}: the panel has questions.`, summary: 'This is an offline quick read. Reconnect the AI for a full, specific roast.', topFixes: judges.map((j) => j.fix), betterPitch: 'We help [specific user] solve [painful problem] by [unique approach], and they pay [price].', elevator: 'Name the user, the pain, your unique approach, proof that people want it, and how you make money, in that order.', average: Math.round(avg * 10) / 10, ins, larpMeter, decision },
+      meta: { mode: 'offline heuristic', models: ['local rules'], ms: 0, region: regionEl.value, intensity: state.intensity },
+    };
+  }
+
+  // ---------- Render ----------
+  function ring(score) {
+    const C = 2 * Math.PI * 24;
+    return `<div class="ring" aria-label="Score ${score} out of 10"><svg viewBox="0 0 58 58"><circle class="track" cx="29" cy="29" r="24" fill="none" stroke-width="6"/><circle class="bar" cx="29" cy="29" r="24" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-target="${C * (1 - score / 10)}"/></svg><span class="score-num">${score}</span></div>`;
+  }
+
+  function judgeCard(j) {
+    return `<article class="judge ${esc(j.id)}" data-id="${esc(j.id)}">
+      <div class="j-head">
+        <div class="avatar">${AVATARS[j.id] || ''}</div>
+        <div><p class="j-name">${esc(j.name)}</p><p class="j-role">${esc(j.role)}</p></div>
+        ${ring(j.score)}
+      </div>
+      <span class="vote ${j.vote}">${icon(j.vote === 'IN' ? 'check' : 'alert')}${j.vote === 'IN' ? "I'M IN" : "I'M OUT"}</span>
+      <p class="roast">"${esc(j.roast)}"</p>
+      ${j.strengths?.length ? `<ul class="j-list good">${j.strengths.map((s) => `<li>${icon('check')}<span>${esc(s)}</span></li>`).join('')}</ul>` : ''}
+      ${j.redFlags?.length ? `<ul class="j-list">${j.redFlags.map((s) => `<li>${icon('alert')}<span>${esc(s)}</span></li>`).join('')}</ul>` : ''}
+      ${j.fix ? `<p class="j-fix"><b>Fix:</b> ${esc(j.fix)}</p>` : ''}
+      <div class="clap">
+        <p class="q">${icon('message')}<span>${esc(j.question || 'Anything to add?')}</span></p>
+        <div class="clap-row">
+          <input type="text" maxlength="600" placeholder="Clap back with your answer" aria-label="Answer ${esc(j.name)}" />
+          <button type="button" class="btn sm clap-btn" aria-label="Send answer to ${esc(j.name)}">${icon('send')}</button>
+        </div>
+      </div>
+      <button type="button" class="btn ghost sm speak-one" aria-label="Hear ${esc(j.name)}" title="Hear this judge">${icon('play')}</button>
+    </article>`;
+  }
+
+  function render(result, fresh) {
+    state.result = result;
+    const { judges, chair, meta } = result;
+    $('#judges').innerHTML = judges.map(judgeCard).join('');
+    requestAnimationFrame(() => requestAnimationFrame(() => $$('.ring .bar').forEach((b) => { b.style.strokeDashoffset = b.dataset.target; })));
+
+    const d = chair.decision;
+    const sp = $('#spotlight');
+    sp.className = `spotlight ${d}`;
+    $('#spotStamp').textContent = d;
+    $('#spotKicker').textContent = `Panel verdict, ${chair.average}/10 average, ${chair.ins}/3 judges in`;
+    $('#spotHeadline').textContent = chair.headline;
+
+    const st = $('#stamp');
+    st.textContent = d;
+    st.className = `stamp ${d}`;
+    void st.offsetWidth;
+    st.classList.add('slam');
+    $('#chairAvatar').innerHTML = AVATARS.chair;
+    $('#vHeadline').textContent = chair.headline;
+    $('#vSummary').textContent = chair.summary;
+    $('#vFixes').innerHTML = (chair.topFixes || []).map((f) => `<li>${esc(f)}</li>`).join('');
+    $('#vBetter').textContent = chair.betterPitch ? `"${chair.betterPitch}"` : '';
+    $('#vElevator').textContent = chair.elevator || '';
+    animateNum($('#larpNum'), chair.larpMeter);
+    $('#avgNum').textContent = chair.average;
+    $('#insNum').textContent = chair.ins;
+    $('#needle').style.transform = `rotate(${-90 + (chair.larpMeter / 100) * 180}deg)`;
+
+    $('#meta').innerHTML = [
+      ['Mode', meta.mode], ['Models', (meta.models || []).join(', ')], ['Latency', meta.ms ? `${(meta.ms / 1000).toFixed(1)}s` : 'instant'], ['Market / heat', `${meta.region || 'Global'} / ${meta.intensity || state.intensity}`],
+    ].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
+
+    if (fresh) {
+      sp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function animateNum(el, to) {
+    const from = Number(el.textContent) || 0;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 1000);
+      el.textContent = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  // ---------- Rebuttal ----------
+  $('#judges').addEventListener('click', async (e) => {
+    const card = e.target.closest('.judge');
+    if (!card) return;
+    const j = state.result.judges.find((x) => x.id === card.dataset.id);
+    if (e.target.closest('.speak-one')) {
+      unlockAudio();
+      stopAudio();
+      state.playing = true;
+      card.classList.add('speaking');
+      await say(j.roast, j.voice);
+      card.classList.remove('speaking');
+      state.playing = false;
+      return;
+    }
+    if (e.target.closest('.clap-btn')) clapBack(card, j);
+  });
+  $('#judges').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.matches('.clap-row input')) {
+      const card = e.target.closest('.judge');
+      clapBack(card, state.result.judges.find((x) => x.id === card.dataset.id));
+    }
+  });
+
+  async function clapBack(card, j) {
+    const input = $('.clap-row input', card);
+    const btn = $('.clap-btn', card);
+    const answer = input.value.trim();
+    if (answer.length < 3) { toast('Type an answer first.'); input.focus(); return; }
+    btn.disabled = true;
+    input.disabled = true;
+    let reply, newScore;
+    try {
+      const r = await fetch('/api/rebut', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ judgeId: j.id, pitch: state.pitch, question: j.question, answer, score: j.score, intensity: state.intensity }) });
+      const data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      reply = data.reply; newScore = data.newScore;
+    } catch {
+      const specific = /\d/.test(answer) && answer.length > 40;
+      newScore = Math.max(1, Math.min(10, j.score + (specific ? 1 : answer.length < 20 ? -1 : 0)));
+      reply = specific ? 'Numbers. I respect numbers. Fine, one point.' : 'That was a lot of words for no answer.';
+    }
+    const delta = newScore - j.score;
+    j.score = newScore;
+    let rep = $('.reply', card);
+    if (!rep) { rep = document.createElement('p'); rep.className = 'reply'; $('.clap', card).appendChild(rep); }
+    rep.innerHTML = `${esc(reply)} <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '+' : ''}${delta} → ${newScore}/10</span>`;
+    const bar = $('.ring .bar', card);
+    const C = 2 * Math.PI * 24;
+    bar.style.strokeDashoffset = C * (1 - newScore / 10);
+    $('.score-num', card).textContent = newScore;
+    recomputePanel();
+    btn.disabled = false;
+    input.disabled = false;
+    input.value = '';
+    unlockAudio();
+    say(reply, j.voice);
+  }
+
+  function recomputePanel() {
+    const js = state.result.judges;
+    const avg = js.reduce((a, j) => a + j.score, 0) / js.length;
+    const ins = js.filter((j) => j.vote === 'IN' || j.score >= 7).length;
+    const c = state.result.chair;
+    c.average = Math.round(avg * 10) / 10;
+    c.ins = ins;
+    c.larpMeter = Math.max(0, Math.min(100, Math.round(100 - avg * 10 + (3 - ins) * 4 - 6)));
+    c.decision = avg >= 7 && ins >= 2 ? 'FUND' : avg < 4.5 || ins === 0 ? 'LARP' : 'PIVOT';
+    $('#avgNum').textContent = c.average;
+    $('#insNum').textContent = ins;
+    animateNum($('#larpNum'), c.larpMeter);
+    $('#needle').style.transform = `rotate(${-90 + (c.larpMeter / 100) * 180}deg)`;
+    const st = $('#stamp');
+    if (st.textContent !== c.decision) {
+      st.textContent = c.decision; st.className = `stamp ${c.decision}`; void st.offsetWidth; st.classList.add('slam');
+      $('#spotlight').className = `spotlight ${c.decision}`;
+      $('#spotStamp').textContent = c.decision;
+      toast(`Verdict changed to ${c.decision}!`);
+    }
+    $('#spotKicker').textContent = `Panel verdict, ${c.average}/10 average, ${ins}/3 judges in`;
+  }
+
+  // ---------- Voice (Gemini TTS with bulletproof unlock + browser fallback) ----------
+  let actx = null;
+  let currentSrc = null;
+  const audioCache = new Map();
+  function unlockAudio() {
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+    } catch { /* no web audio */ }
+    return actx;
+  }
+  function fetchVoice(text, voice) {
+    const key = `${voice}|${text}`;
+    if (!audioCache.has(key)) {
+      const p = fetch('/api/speak', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text, voice }) })
+        .then((r) => { if (!r.ok) throw new Error('tts'); return r.arrayBuffer(); });
+      p.catch(() => audioCache.delete(key));
+      audioCache.set(key, p);
+    }
+    return audioCache.get(key);
+  }
+  async function playBuffer(buf) {
+    const ab = await actx.decodeAudioData(buf.slice(0));
+    return new Promise((resolve) => {
+      const src = actx.createBufferSource();
+      src.buffer = ab;
+      src.connect(actx.destination);
+      src.onended = resolve;
+      currentSrc = src;
+      src.start();
+    });
+  }
+  function browserSpeak(text, voice) {
+    return new Promise((resolve) => {
+      if (!('speechSynthesis' in window)) return resolve();
+      const u = new SpeechSynthesisUtterance(text);
+      u.rate = 0.96;
+      u.pitch = { Charon: 0.75, Kore: 1, Puck: 1.3, Despina: 1.08 }[voice] || 1;
+      u.onend = resolve; u.onerror = resolve;
+      speechSynthesis.speak(u);
+    });
+  }
+  async function say(text, voice) {
+    if (!text) return;
+    const gen = state.gen;
+    try {
+      if (!actx) throw new Error('no ctx');
+      const buf = await Promise.race([fetchVoice(text, voice), sleep(20000).then(() => { throw new Error('slow'); })]);
+      if (gen !== state.gen) return;
+      await playBuffer(buf);
+    } catch {
+      if (gen !== state.gen) return;
+      await browserSpeak(text, voice);
+    }
+  }
+  function stopAudio() {
+    state.playing = false;
+    state.gen = (state.gen || 0) + 1;
+    try { currentSrc?.stop(); } catch { /* already stopped */ }
+    currentSrc = null;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    $$('.judge.speaking').forEach((c) => c.classList.remove('speaking'));
+    setPlayBtn(false);
+  }
+  function setPlayBtn(on) {
+    $('#playPanelBtn').innerHTML = on ? `${icon('stop')}<span>Stop</span>` : `${icon('play')}<span>Hear the Panel</span>`;
+  }
+
+  async function playPanel() {
+    if (state.playing) { stopAudio(); return; }
+    unlockAudio(); // synchronous, inside the click, before any await
+    stopAudio();
+    state._stopped = false;
+    state.playing = true;
+    setPlayBtn(true);
+    const { judges, chair } = state.result;
+    const lines = [
+      ...judges.map((j) => ({ id: j.id, voice: j.voice, text: `${j.name}. ${j.score} out of 10. ${j.roast}` })),
+      { id: 'chair', voice: 'Despina', text: `The verdict... ${chair.decision}. ${chair.headline} ${chair.summary}` },
+    ];
+    lines.forEach((l) => fetchVoice(l.text, l.voice).catch(() => {})); // prefetch in parallel
+    for (const l of lines) {
+      if (!state.playing) break;
+      const card = $(`.judge[data-id="${l.id}"]`);
+      if (card) { card.classList.add('speaking'); card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }
+      else $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      await say(l.text, l.voice);
+      card?.classList.remove('speaking');
+      await sleep(250);
+    }
+    state.playing = false;
+    setPlayBtn(false);
+  }
+
+  // ---------- Actions ----------
+  $('#roastBtn').addEventListener('click', () => { unlockAudio(); roast(); });
+  $('#playPanelBtn').addEventListener('click', playPanel);
+  $('#hearVerdictBtn').addEventListener('click', async () => {
+    unlockAudio(); stopAudio(); state._stopped = false; state.playing = true;
+    const c = state.result.chair;
+    await say(`The verdict... ${c.decision}. ${c.headline} ${c.summary} Here is your better pitch. ${c.betterPitch}`, 'Despina');
+    state.playing = false;
+  });
+  const autoFix = () => {
+    const c = state.result.chair;
+    const fixed = c.elevator || c.betterPitch;
+    if (!fixed) return;
+    pitchEl.value = fixed;
+    updateCount();
+    $$('.chip').forEach((x) => x.classList.remove('on'));
+    $('#pitchCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Pitch rewritten by the Gavel. Re-roasting...', 2200);
+    setTimeout(() => roast(fixed), 900);
+  };
+  $('#autoFixBtn').addEventListener('click', () => { unlockAudio(); autoFix(); });
+  $('#autoFixBtnTop').addEventListener('click', () => { unlockAudio(); autoFix(); });
+  $('#jumpVerdictBtn').addEventListener('click', () => $('#verdict').scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  $('#printBtn').addEventListener('click', () => window.print());
+  $('#toTop').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+  $('#copyBtn').addEventListener('click', async () => {
+    const { judges, chair } = state.result;
+    const txt = `PitchSlap verdict: ${chair.decision} (${chair.average}/10, LARP meter ${chair.larpMeter}%)\n${chair.headline}\n\n${judges.map((j) => `${j.name} (${j.score}/10): "${j.roast}"`).join('\n')}\n\nBetter pitch: ${chair.betterPitch}\n${location.origin}`;
+    try { await navigator.clipboard.writeText(txt); toast('Roast copied. Go share it.'); } catch { toast('Copy failed, select the text manually.'); }
+  });
+
+  // ---------- Auto-Pilot Tour ----------
+  async function focusOn(el, msg, ms = 2600) {
+    $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus'));
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('tour-focus');
+    toast(msg, 0);
+    await sleep(ms);
+    el.classList.remove('tour-focus');
+  }
+  async function tour() {
+    if (state.tour) return;
+    state.tour = true;
+    unlockAudio();
+    try {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      toast('Auto-Pilot: watch PitchSlap roast a startup, hands free.', 0);
+      await sleep(2200);
+      await focusOn($('#presets'), 'Step 1: pick any pitch, or paste your own.', 1800);
+      const chips = $('#presets');
+      chips.scrollTo({ left: chips.scrollWidth, behavior: 'smooth' });
+      await sleep(700);
+      chips.scrollTo({ left: 0, behavior: 'smooth' });
+      loadPreset('blockpaws');
+      await focusOn($('#pitch'), 'A classic LARP: NFT dog walking with quantum AI.', 2200);
+      await focusOn($('#intensity'), 'Step 2: set the heat. Savage, obviously.', 1600);
+      $('#roastBtn').classList.add('tour-focus');
+      toast('Step 3: slap the pitch.', 0);
+      await sleep(900);
+      $('#roastBtn').classList.remove('tour-focus');
+      await roast();
+      await focusOn($('#spotlight'), 'The verdict lands instantly, impossible to miss.', 2400);
+      const row = $('#judges');
+      await focusOn(row, 'Three independent AI judge agents, each with their own lens.', 2000);
+      if (row.scrollWidth > row.clientWidth) {
+        for (const c of $$('.judge', row)) { c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); await sleep(1300); }
+        row.scrollTo({ left: 0, behavior: 'smooth' });
+      }
+      await focusOn($('.clap', row), 'Clap back to any judge and change their score live.', 2400);
+      await focusOn($('.metrics'), 'The LARP Meter: deterministic, explainable panel math.', 2400);
+      await focusOn($('.rewrite'), 'The Gavel rewrites your pitch so you actually win.', 2600);
+      await focusOn($('#inspector'), 'Under the hood: a 3-stage multi-agent Gemini pipeline.', 2400);
+      toast('Tour done. Now roast your own pitch.', 2600);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } finally {
+      state.tour = false;
+    }
+  }
+  $('#tourBtn').addEventListener('click', tour);
+
+  // ---------- First load: instant value ----------
+  loadPreset('shopledger');
+  state.pitch = DEMOS[1]?.pitch || '';
+  if (DEMOS[1]) render(structuredClone(DEMOS[1].result), false);
+  $('#spotlight').classList.remove('hidden');
+  pitchEl.value = '';
+  updateCount();
+  $$('.chip').forEach((c) => c.classList.remove('on'));
+  $('#panelNote').textContent = 'Sample ruling shown below. Each judge is an independent AI agent with its own lens and voice. Answer their question to change their score.';
+  if (new URLSearchParams(location.search).get('tour') === '1') setTimeout(tour, 800);
+})();

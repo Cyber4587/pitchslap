@@ -1,0 +1,12 @@
+{
+  "name": "pitchslap",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three AI judges. Zero mercy. A multi-agent Gemini roast panel for startup pitches.",
+  "scripts": {
+    "dev": "node server.js",
+    "test": "node --test tests/"
+  },
+  "engines": { "node": ">=20" }
+}

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PitchSlap — Three AI judges. Zero mercy.</title>
+  <meta name="description" content="Get your startup pitch roasted by a live multi-agent AI judging panel before the real judges do." />
+  <meta name="theme-color" content="#07090f" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta property="og:title" content="PitchSlap — Three AI judges. Zero mercy." />
+  <meta property="og:description" content="A multi-agent Gemini roast panel that scores, roasts and rewrites your pitch, out loud." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- SVG icon sprite: uniform stroke vector icons, zero emojis -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></symbol>
+      <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+      <symbol id="i-wand" viewBox="0 0 24 24"><path d="m15 4 5 5"/><path d="M3 21 15.5 8.5"/><path d="M19 13v4M17 15h4M7 3v4M5 5h4"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 8-2 6-6 2 2-6 6-2z"/></symbol>
+      <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4 20-7z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15 15 0 0 1 0 20a15 15 0 0 1 0-20z"/></symbol>
+      <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-3 7-7 0-5-4-7-5-12-2 3-3 5-3 7-1-1-2-2-2-4-2 2-4 5-4 9 0 4 3 7 7 7z"/></symbol>
+      <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-2.3-2.3a4 4 0 0 0-5-5L2 10l8-8 2.3 2.3a4 4 0 0 0 2.4 2z"/></symbol>
+      <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+      <symbol id="i-gavel" viewBox="0 0 24 24"><path d="m14 13-7.5 7.5a2.1 2.1 0 0 1-3-3L11 10"/><path d="m16 16 6-6M8 8l6-6M9 7l8 8M21 11l-8-8"/></symbol>
+      <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="ambient" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a href="/" class="brand" aria-label="PitchSlap home">
+      <img src="/favicon.svg" alt="" width="34" height="34" />
+      <span>Pitch<b>Slap</b></span>
+    </a>
+    <div class="top-actions">
+      <span id="statusPill" class="pill" title="AI status"><span class="dot"></span><span id="statusText">Checking AI</span></span>
+      <button id="tourBtn" class="btn ghost sm" type="button"><svg class="ic"><use href="#i-compass"/></svg><span>Auto-Pilot</span></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="top">
+      <p class="eyebrow"><svg class="ic"><use href="#i-flame"/></svg> Live multi-agent AI roast panel</p>
+      <h1>Get roasted by AI<br /><span class="grad">before the judges do.</span></h1>
+      <p class="sub">Paste your startup pitch. Three AI judges, a Shark VC, a Principal Engineer and a Real User, score it, roast it out loud and vote. Then the Gavel rewrites it so you win.</p>
+    </section>
+
+    <section class="card pitch-card" id="pitchCard" aria-label="Your pitch">
+      <div class="presets-row">
+        <span class="label">Try a pitch</span>
+        <div class="chips" id="presets" role="list"></div>
+      </div>
+      <label for="pitch" class="sr-only">Your pitch</label>
+      <textarea id="pitch" rows="5" maxlength="2000" placeholder="e.g. We are building an AI that... for... who currently struggle with... We make money by..."></textarea>
+      <div class="controls">
+        <div class="control">
+          <label for="region" class="label"><svg class="ic"><use href="#i-globe"/></svg> Market</label>
+          <div class="region-wrap">
+            <select id="region"></select>
+            <input id="customRegion" class="hidden" type="text" maxlength="60" placeholder="Your city or country" aria-label="Custom market" />
+          </div>
+        </div>
+        <div class="control">
+          <span class="label"><svg class="ic"><use href="#i-flame"/></svg> Heat</span>
+          <div class="seg" id="intensity" role="radiogroup" aria-label="Roast intensity">
+            <button type="button" role="radio" data-v="gentle" aria-checked="false">Gentle</button>
+            <button type="button" role="radio" data-v="honest" aria-checked="false">Honest</button>
+            <button type="button" role="radio" data-v="savage" aria-checked="true" class="on">Savage</button>
+          </div>
+        </div>
+        <span class="count" id="count">0 / 2000</span>
+      </div>
+      <button id="roastBtn" class="btn primary xl" type="button"><svg class="ic"><use href="#i-zap"/></svg><span>Slap My Pitch</span></button>
+    </section>
+
+    <section id="spotlight" class="spotlight hidden" aria-live="polite">
+      <div class="spot-stamp" id="spotStamp">PIVOT</div>
+      <div class="spot-body">
+        <p class="spot-kicker" id="spotKicker">Panel verdict</p>
+        <h2 id="spotHeadline">The panel has spoken.</h2>
+        <div class="spot-actions">
+          <button class="btn primary sm" id="playPanelBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear the Panel</span></button>
+          <button class="btn ghost sm" id="autoFixBtnTop" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix My Pitch</span></button>
+          <button class="btn ghost sm" id="jumpVerdictBtn" type="button"><svg class="ic"><use href="#i-arrow-down"/></svg><span>See Fixes</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel" class="panel-section" aria-label="Judges">
+      <div class="section-head">
+        <h2>The Panel</h2>
+        <p class="muted" id="panelNote">Each judge is an independent AI agent with its own lens and voice. Answer their question to change their score.</p>
+      </div>
+      <div class="judges" id="judges"></div>
+    </section>
+
+    <section id="verdict" class="card verdict" aria-label="Final ruling">
+      <div class="verdict-top">
+        <div class="gavel-id">
+          <div class="avatar chair" id="chairAvatar"></div>
+          <div>
+            <p class="j-role">Panel Chair</p>
+            <h3>The Gavel</h3>
+          </div>
+        </div>
+        <div class="stamp" id="stamp">PIVOT</div>
+      </div>
+      <h2 class="verdict-headline" id="vHeadline"></h2>
+      <p class="verdict-summary" id="vSummary"></p>
+      <div class="metrics">
+        <div class="meter-wrap">
+          <svg viewBox="0 0 200 120" class="meter" aria-hidden="true">
+            <defs>
+              <linearGradient id="mg" x1="0" x2="1"><stop offset="0" stop-color="#10b981"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ef4444"/></linearGradient>
+            </defs>
+            <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="#1c2540" stroke-width="16" stroke-linecap="round"/>
+            <path d="M20 105 A80 80 0 0 1 180 105" fill="none" stroke="url(#mg)" stroke-width="16" stroke-linecap="round" opacity=".9"/>
+            <g id="needle" style="transform-origin:100px 105px;transform:rotate(-90deg)"><path d="M100 105 L100 38" stroke="#e6ebff" stroke-width="4" stroke-linecap="round"/><circle cx="100" cy="105" r="8" fill="#e6ebff"/></g>
+          </svg>
+          <p class="meter-num"><b id="larpNum">0</b>%</p>
+          <p class="meter-label">LARP Meter</p>
+        </div>
+        <div class="stat"><p class="stat-num"><b id="avgNum">0</b>/10</p><p class="meter-label">Panel average</p></div>
+        <div class="stat"><p class="stat-num"><b id="insNum">0</b>/3</p><p class="meter-label">Judges IN</p></div>
+      </div>
+      <div class="fix-grid">
+        <div>
+          <h4><svg class="ic"><use href="#i-wrench"/></svg> Top fixes</h4>
+          <ol id="vFixes" class="fixes"></ol>
+        </div>
+        <div class="rewrite">
+          <h4><svg class="ic"><use href="#i-wand"/></svg> Your pitch, fixed</h4>
+          <p class="better" id="vBetter"></p>
+          <p class="elevator" id="vElevator"></p>
+        </div>
+      </div>
+      <div class="verdict-actions">
+        <button class="btn primary" id="autoFixBtn" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Roast</span></button>
+        <button class="btn ghost" id="hearVerdictBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Verdict</span></button>
+        <button class="btn ghost" id="copyBtn" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy Roast</span></button>
+        <button class="btn ghost" id="printBtn" type="button"><svg class="ic"><use href="#i-printer"/></svg><span>Print Scorecard</span></button>
+      </div>
+    </section>
+
+    <section class="card inspector" id="inspector" aria-label="How it works">
+      <div class="section-head">
+        <h2><svg class="ic"><use href="#i-cpu"/></svg> Under the hood</h2>
+        <p class="muted">Not a chatbot wrapper: a 3-stage agent pipeline with deterministic scoring.</p>
+      </div>
+      <div class="pipeline">
+        <div class="stage"><b>1. Parallel judge agents</b><span>3 Gemini agents, separate personas and lenses, structured JSON schema output</span></div>
+        <div class="stage"><b>2. Panel math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
+        <div class="stage"><b>3. Chair agent</b><span>Synthesizes the judges, writes fixes and a rewritten pitch</span></div>
+        <div class="stage"><b>4. Neural voices</b><span>Gemini TTS, one distinct voice per judge</span></div>
+      </div>
+      <dl class="meta" id="meta"></dl>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Built in 6 hours at LARPATHON. Powered by Google Gemini. Roasts are for fun; the fixes are real.</p>
+    <button class="btn ghost sm" id="toTop" type="button"><svg class="ic"><use href="#i-arrow-up"/></svg><span>Back to top</span></button>
+  </footer>
+
+  <!-- Live Scan HUD -->
+  <div id="hud" class="hud hidden" role="status" aria-live="assertive">
+    <div class="hud-box">
+      <div class="laser" aria-hidden="true"></div>
+      <p class="hud-title">The panel is reading your pitch</p>
+      <p class="hud-timer"><span id="hudTime">0.0</span>s</p>
+      <ol class="hud-steps" id="hudSteps">
+        <li data-s="0">3 judge agents reading in parallel</li>
+        <li data-s="1">Scoring and voting</li>
+        <li data-s="2">The Gavel writes the ruling</li>
+      </ol>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/demo-data.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
