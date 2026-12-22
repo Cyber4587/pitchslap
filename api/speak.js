@@ -1,5 +1,6 @@
 import { VOICES, cleanText, pcmToWav } from './_core.js';
 import { callGemini, readBody, ttsModels } from './_gemini.js';
+import { guardApi } from './_guard.js';
 
 const STYLE = {
   Despina: 'Speak warmly and calmly like a trusted friend announcing a verdict. Pause gently at commas, take a full beat at periods and ellipses, emphasize numbers naturally, never rush',
@@ -10,6 +11,7 @@ const STYLE = {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (!guardApi(req, res, { bucket: 'speak', max: 24, windowMs: 60000, maxBytes: 16 * 1024 })) return;
   const b = readBody(req);
   const text = cleanText(b.text, 700);
   const voice = VOICES.includes(b.voice) ? b.voice : 'Despina';

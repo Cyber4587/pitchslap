@@ -4,12 +4,16 @@ import {
   normalizeDeck, DECK_SCHEMA, DECK_SYSTEM, normalizeDeckSummary,
 } from './_core.js';
 import { generateJSON, readBody } from './_gemini.js';
+import { guardApi } from './_guard.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (!guardApi(req, res, { bucket: 'roast', max: 12, windowMs: 60000, maxBytes: 4.5 * 1024 * 1024 })) return;
   const t0 = Date.now();
   const body = readBody(req);
-  let pitch = cleanText(body.pitch, 2000);
+  const rawPitch = String(body.pitch ?? '').trim();
+  if (rawPitch.length > 2000) return res.status(400).json({ error: `Pitch is ${rawPitch.length} characters. Keep it under 2,000 characters.` });
+  let pitch = cleanText(rawPitch, 2000);
   let deck;
   try { deck = normalizeDeck(body.deck); } catch (e) { return res.status(400).json({ error: e.message }); }
   if (!deck && pitch.length < 12) return res.status(400).json({ error: 'Give the panel at least one real sentence, or attach your deck.' });
