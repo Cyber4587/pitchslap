@@ -1,5 +1,5 @@
 import {
-  JUDGES, JUDGE_SCHEMA, CHAIR_SCHEMA, cleanText, normalizeRegion, normalizeIntensity,
+  JUDGES, JUDGE_SCHEMA, CHAIR_SCHEMA, cleanText, normalizeRegion, normalizeIntensity, normalizeTrack,
   judgePrompt, chairPrompt, normalizeJudge, computePanel, normalizeChair,
   normalizeDeck, DECK_SCHEMA, DECK_SYSTEM, normalizeDeckSummary,
 } from './_core.js';
@@ -15,6 +15,7 @@ export default async function handler(req, res) {
   if (!deck && pitch.length < 12) return res.status(400).json({ error: 'Give the panel at least one real sentence, or attach your deck.' });
   const region = normalizeRegion(body.region, body.customRegion);
   const intensity = normalizeIntensity(body.intensity);
+  const track = normalizeTrack(body.track);
 
   try {
     const models = new Set();
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
 
     // Agent stage 1: three independent judge agents run in parallel, each with its own lens.
     const settled = await Promise.allSettled(
-      JUDGES.map((j) => generateJSON({ ...judgePrompt(j, { pitch, region, intensity }), schema: JUDGE_SCHEMA, temperature: 1 })),
+      JUDGES.map((j) => generateJSON({ ...judgePrompt(j, { pitch, region, intensity, track }), schema: JUDGE_SCHEMA, temperature: 1 })),
     );
     const ok = settled.filter((s) => s.status === 'fulfilled');
     if (ok.length === 0) throw settled[0].reason;
@@ -58,7 +59,7 @@ export default async function handler(req, res) {
       chair = normalizeChair({ headline: `Panel ruling: ${panel.decision}`, summary: 'The chair stepped out, but the judges scores speak for themselves.', topFixes: judges.map((j) => j.fix) }, panel);
     }
 
-    return res.status(200).json({ judges, chair, deck: deckSummary, pitch: deckSummary ? pitch : undefined, meta: { mode: deckSummary ? 'live + deck reader' : 'live', models: [...models], ms: Date.now() - t0, region, intensity } });
+    return res.status(200).json({ judges, chair, deck: deckSummary, pitch: deckSummary ? pitch : undefined, meta: { mode: deckSummary ? 'live + deck reader' : 'live', models: [...models], ms: Date.now() - t0, region, intensity, track } });
   } catch (e) {
     console.error('[roast]', e.message);
     return res.status(e.status && e.status < 600 ? (e.status === 400 ? 502 : e.status) : 502).json({ error: 'The AI panel is unavailable right now.', detail: e.message.slice(0, 200) });

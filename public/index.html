@@ -44,6 +44,8 @@
       <symbol id="i-trend" viewBox="0 0 24 24"><path d="m23 6-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></symbol>
       <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
       <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
+      <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
+      <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
     </defs>
   </svg>
 
@@ -64,9 +66,14 @@
 
   <main>
     <section class="hero" id="top">
-      <p class="eyebrow"><svg class="ic"><use href="#i-flame"/></svg> Live multi-agent AI roast panel</p>
+      <p class="eyebrow"><svg class="ic"><use href="#i-grad"/></svg> Agora EdTech &amp; Startup Pitch Studio</p>
       <h1>Get roasted by AI<br /><span class="grad">before the judges do.</span></h1>
-      <p class="sub">Paste your startup pitch. Three AI judges, a Shark VC, a Principal Engineer and a Real User, score it, roast it out loud and vote. Then the Gavel rewrites it so you win.</p>
+      <p class="sub">Upload a PDF deck, snap a slide, or speak your pitch out loud. Three independent AI judges score it, grill you in neural voices, and rewrite it so you win.</p>
+      <div class="hero-pills" aria-hidden="true">
+        <span><svg class="ic"><use href="#i-file"/></svg> PDF &amp; Slide Reader</span>
+        <span><svg class="ic"><use href="#i-mic"/></svg> Live Mic Pitching</span>
+        <span><svg class="ic"><use href="#i-play"/></svg> 4 Neural Judge Voices</span>
+      </div>
     </section>
 
     <section class="card pitch-card" id="pitchCard" aria-label="Your pitch">
@@ -75,15 +82,23 @@
         <div class="chips" id="presets" role="list"></div>
       </div>
       <label for="pitch" class="sr-only">Your pitch</label>
-      <textarea id="pitch" rows="5" maxlength="2000" placeholder="e.g. We are building an AI that... for... who currently struggle with... We make money by..."></textarea>
+      <textarea id="pitch" rows="5" maxlength="2000" placeholder="Paste your pitch, drop a PDF/slide here, or tap Speak Pitch... e.g. We are building an EdTech platform that..."></textarea>
       <div class="deck-row">
-        <label class="btn ghost sm file-btn" for="deckFile"><svg class="ic"><use href="#i-clip"/></svg><span>Attach pitch deck (PDF or image)</span></label>
+        <label class="btn ghost sm file-btn" for="deckFile"><svg class="ic"><use href="#i-clip"/></svg><span>Attach deck (PDF / image)</span></label>
         <input id="deckFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="sr-only" />
-        <label class="btn ghost sm file-btn" for="deckCam"><svg class="ic"><use href="#i-camera"/></svg><span>Snap a slide</span></label>
+        <label class="btn ghost sm file-btn" for="deckCam"><svg class="ic"><use href="#i-camera"/></svg><span>Snap slide</span></label>
         <input id="deckCam" type="file" accept="image/*" capture="environment" class="sr-only" />
+        <button id="micBtn" class="btn ghost sm" type="button"><svg class="ic"><use href="#i-mic"/></svg><span id="micLabel">Speak pitch</span></button>
         <span id="deckChip" class="deck-chip hidden"><svg class="ic"><use href="#i-file"/></svg><span id="deckName"></span><button type="button" id="deckClear" aria-label="Remove deck"><svg class="ic"><use href="#i-x"/></svg></button></span>
       </div>
       <div class="controls">
+        <div class="control">
+          <span class="label"><svg class="ic"><use href="#i-grad"/></svg> Track</span>
+          <div class="seg" id="track" role="radiogroup" aria-label="Judging track">
+            <button type="button" role="radio" data-v="edtech" aria-checked="true" class="on">EdTech Sprint</button>
+            <button type="button" role="radio" data-v="startup" aria-checked="false">General VC</button>
+          </div>
+        </div>
         <div class="control">
           <label for="region" class="label"><svg class="ic"><use href="#i-globe"/></svg> Market</label>
           <div class="region-wrap">
@@ -226,18 +241,20 @@
     </section>
 
     <section class="card inspector" id="inspector" aria-label="How it works">
-      <div class="section-head">
-        <h2><svg class="ic"><use href="#i-cpu"/></svg> Under the hood</h2>
-        <p class="muted">Not a chatbot wrapper: a 3-stage agent pipeline with deterministic scoring.</p>
-      </div>
-      <div class="pipeline">
-        <div class="stage"><b>0. Deck Reader agent</b><span>Multimodal Gemini reads PDF decks or slide photos into a faithful summary</span></div>
-        <div class="stage"><b>1. Parallel judge agents</b><span>3 Gemini agents, separate personas and lenses, structured JSON schema output</span></div>
-        <div class="stage"><b>2. Panel math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
-        <div class="stage"><b>3. Chair agent</b><span>Synthesizes the judges, writes fixes and a rewritten pitch</span></div>
-        <div class="stage"><b>4. Neural voices</b><span>Gemini TTS, one distinct voice per judge</span></div>
-      </div>
-      <dl class="meta" id="meta"></dl>
+      <details class="insp-details">
+        <summary class="insp-summary">
+          <span><svg class="ic"><use href="#i-cpu"/></svg> Under the hood — 5-stage multi-agent Gemini architecture</span>
+          <span class="muted insp-hint">Click to inspect pipeline &amp; telemetry</span>
+        </summary>
+        <div class="pipeline" style="margin-top:16px">
+          <div class="stage"><b>0. Deck Reader agent</b><span>Multimodal Gemini reads PDF decks or slide photos into a faithful summary</span></div>
+          <div class="stage"><b>1. Parallel judge agents</b><span>3 Gemini agents, separate personas and lenses, structured JSON schema output</span></div>
+          <div class="stage"><b>2. Panel math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
+          <div class="stage"><b>3. Chair agent</b><span>Synthesizes the judges, writes fixes and a rewritten pitch</span></div>
+          <div class="stage"><b>4. Neural voices</b><span>Gemini TTS, one distinct voice per judge</span></div>
+        </div>
+        <dl class="meta" id="meta"></dl>
+      </details>
     </section>
   </main>
 

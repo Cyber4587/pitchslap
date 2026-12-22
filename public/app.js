@@ -6,7 +6,7 @@
   const icon = (id) => `<svg class="ic" aria-hidden="true"><use href="#i-${id}"/></svg>`;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const DEMOS = window.PITCHSLAP_DEMOS || [];
-  const REGIONS = ['Global', 'United States', 'United Kingdom', 'European Union', 'Nigeria', 'India', 'Canada', 'Australia', 'South Africa', 'Kenya', 'Ghana', 'UAE', 'Singapore', 'Brazil', 'Japan', 'Custom'];
+  const REGIONS = ['Global', 'Vietnam (HCM)', 'Singapore', 'United States', 'United Kingdom', 'European Union', 'Nigeria', 'India', 'Canada', 'Australia', 'South Africa', 'Kenya', 'Ghana', 'UAE', 'Brazil', 'Japan', 'Custom'];
 
   const AVATARS = {
     shark: '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 26c6-2 10-12 14-18 2 6 6 14 14 18"/><path d="M8 30h24"/><rect x="11" y="18" width="7" height="4" rx="1.5"/><rect x="22" y="18" width="7" height="4" rx="1.5"/><path d="M18 20h4"/></svg>',
@@ -15,7 +15,7 @@
     chair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="#i-gavel"/></svg>',
   };
 
-  const state = { result: null, pitch: '', deck: null, intensity: 'savage', live: false, busy: false, playing: false, tour: false, gen: 0 };
+  const state = { result: null, pitch: '', deck: null, track: 'edtech', intensity: 'savage', live: false, busy: false, playing: false, tour: false, gen: 0 };
   const HISTORY_KEY = 'pitchslap_history_v1';
 
   // ---------- Setup ----------
@@ -48,6 +48,60 @@
     if (!b) return;
     state.intensity = b.dataset.v;
     $$('#intensity button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  });
+
+  $('#track').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    state.track = b.dataset.v;
+    $$('#track button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); });
+  });
+
+  // Drag-and-drop PDF or slide photo right onto the pitch card
+  const pitchCard = $('#pitchCard');
+  ['dragenter', 'dragover'].forEach((ev) => pitchCard.addEventListener(ev, (e) => { e.preventDefault(); pitchCard.classList.add('drag-over'); }));
+  ['dragleave', 'drop'].forEach((ev) => pitchCard.addEventListener(ev, (e) => { e.preventDefault(); pitchCard.classList.remove('drag-over'); }));
+  pitchCard.addEventListener('drop', (e) => {
+    const f = e.dataTransfer?.files?.[0];
+    if (f) handleDeckFile(f);
+  });
+
+  // Live Mic Pitching (Web Speech API)
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let rec = null;
+  let listening = false;
+  function stopMic() {
+    listening = false;
+    try { rec?.stop(); } catch { /* ignore */ }
+    $('#micBtn').classList.remove('recording');
+    $('#micLabel').textContent = 'Speak pitch';
+  }
+  $('#micBtn').addEventListener('click', () => {
+    if (!SpeechRec) { toast('Live mic requires Chrome or Edge. You can still type or upload a PDF.'); return; }
+    if (listening) { stopMic(); return; }
+    try {
+      rec = new SpeechRec();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = 'en-US';
+      const baseText = pitchEl.value.trim();
+      rec.onresult = (ev) => {
+        let spoken = '';
+        for (let i = 0; i < ev.results.length; i++) spoken += ev.results[i][0].transcript;
+        pitchEl.value = (baseText ? `${baseText} ` : '') + spoken.trim();
+        updateCount();
+      };
+      rec.onerror = () => { stopMic(); toast('Mic stopped. Check browser microphone permission.'); };
+      rec.onend = () => { if (listening) stopMic(); };
+      rec.start();
+      listening = true;
+      $('#micBtn').classList.add('recording');
+      $('#micLabel').textContent = 'Stop mic';
+      toast('Listening... speak your pitch clearly.');
+    } catch {
+      stopMic();
+      toast('Could not start microphone.');
+    }
   });
 
   // ---------- Deck upload (PDF or slide photo) ----------
@@ -226,6 +280,7 @@
           region: regionEl.value,
           customRegion: customEl.value,
           intensity: state.intensity,
+          track: state.track,
         }),
       });
       clearTimeout(to);
@@ -287,7 +342,10 @@
         <div><p class="j-name">${esc(j.name)}</p><p class="j-role">${esc(j.role)}</p></div>
         ${ring(j.score)}
       </div>
-      <span class="vote ${j.vote}">${icon(j.vote === 'IN' ? 'check' : 'alert')}${j.vote === 'IN' ? "I'M IN" : "I'M OUT"}</span>
+      <div class="j-meta-row">
+        <span class="vote ${j.vote}">${icon(j.vote === 'IN' ? 'check' : 'alert')}${j.vote === 'IN' ? "I'M IN" : "I'M OUT"}</span>
+        <button type="button" class="btn ghost sm speak-one" aria-label="Hear ${esc(j.name)}" title="Hear this judge">${icon('play')}<span>Hear</span></button>
+      </div>
       <p class="roast">"${esc(j.roast)}"</p>
       ${j.strengths?.length ? `<ul class="j-list good">${j.strengths.map((s) => `<li>${icon('check')}<span>${esc(s)}</span></li>`).join('')}</ul>` : ''}
       ${j.redFlags?.length ? `<ul class="j-list">${j.redFlags.map((s) => `<li>${icon('alert')}<span>${esc(s)}</span></li>`).join('')}</ul>` : ''}
@@ -299,7 +357,6 @@
           <button type="button" class="btn sm clap-btn" aria-label="Send answer to ${esc(j.name)}">${icon('send')}</button>
         </div>
       </div>
-      <button type="button" class="btn ghost sm speak-one" aria-label="Hear ${esc(j.name)}" title="Hear this judge">${icon('play')}</button>
     </article>`;
   }
 
@@ -665,10 +722,10 @@
   }
   $('#tourBtn').addEventListener('click', tour);
 
-  // ---------- First load: instant value ----------
-  loadPreset('shopledger');
-  state.pitch = DEMOS[1]?.pitch || '';
-  if (DEMOS[1]) render(structuredClone(DEMOS[1].result), false);
+  // ---------- First load: instant value (EdTech flagship preset) ----------
+  loadPreset('lingobridge');
+  state.pitch = DEMOS[0]?.pitch || '';
+  if (DEMOS[0]) render(structuredClone(DEMOS[0].result), false);
   $('#spotlight').classList.remove('hidden');
   pitchEl.value = '';
   updateCount();

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, pcmToWav, normalizeDeck, normalizeDeckSummary, isValidEmail } from '../api/_core.js';
+import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, normalizeTrack, pcmToWav, normalizeDeck, normalizeDeckSummary, isValidEmail } from '../api/_core.js';
 
 test('extractJSON handles fences and prose', () => {
   assert.deepEqual(extractJSON('```json\n{"a":1}\n```'), { a: 1 });
@@ -30,6 +30,10 @@ test('sanitizers', () => {
   assert.equal(cleanText('a\u0000b', 10), 'ab');
   assert.equal(normalizeRegion('Mars', ''), 'Global');
   assert.equal(normalizeRegion('Custom', 'Lagos'), 'Lagos');
+  assert.equal(normalizeRegion('Vietnam (HCM)', ''), 'Vietnam (HCM)');
+  assert.equal(normalizeTrack('edtech'), 'edtech');
+  assert.equal(normalizeTrack('startup'), 'startup');
+  assert.equal(normalizeTrack('unknown'), 'edtech');
 });
 
 test('pcmToWav writes valid header', () => {

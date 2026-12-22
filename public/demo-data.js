@@ -1,6 +1,36 @@
 // Pre-cached demo rulings: instant value on first load + offline fallback if the AI is down.
 window.PITCHSLAP_DEMOS = [
   {
+    id: 'lingobridge',
+    label: 'LingoBridge (EdTech oral exam AI)',
+    pitch: 'LingoBridge is an AI speaking coach for IELTS and university oral exams in Vietnam and Southeast Asia. Students practice 5-minute mock interviews on their phone; our AI scores pronunciation, grammar, and rubric fluency in real time and sends weekly progress reports to language centers. 120 students across 3 Ho Chi Minh City centers in pilot; 2 centers signed $180/month B2B subscriptions.',
+    result: {
+      judges: [
+        { id: 'shark', name: 'Vex Moneta', role: 'The Shark VC', voice: 'Charon', score: 8, vote: 'IN',
+          roast: "B2B language centers already paying $180 a month in Ho Chi Minh City? You skipped the broke-student trap. Smart.",
+          strengths: ['Paying B2B EdTech centers validate willingness to pay', 'High-stakes IELTS market with recurring cohorts'], redFlags: ['Need to prove centers renew after one exam cycle', 'Sales cycle to schools can slow down growth'],
+          fix: 'Lock in annual per-seat contracts with centers and add an automated parent progress report.', question: 'What is your net retention rate after a student finishes their IELTS exam?' },
+        { id: 'engineer', name: 'Ada Kernel', role: 'The Principal Engineer', voice: 'Kore', score: 8, vote: 'IN',
+          roast: "Real-time speech scoring tuned to Vietnamese English accents is actually hard — and actually defensible.",
+          strengths: ['Accent-specific pronunciation data builds a real moat', 'Mobile-first voice loop has low friction'], redFlags: ['Audio latency on 4G networks needs careful streaming', 'Rubric calibration must match human examiners'],
+          fix: 'Publish a benchmark comparing your AI band scores against certified IELTS examiners.', question: 'How close are your automated band scores to human IELTS graders on real recordings?' },
+        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 8, vote: 'IN',
+          roast: "Practicing speaking without feeling embarrassed in front of a teacher? Every student I know would use this.",
+          strengths: ['Removes speaking anxiety with 5-minute daily drills', 'Clear outcome: higher exam band score'], redFlags: ['Needs offline-friendly replay for commuting students'],
+          fix: 'Show a 10-second before/after pronunciation clip so students hear themselves improving.', question: 'What makes a student open the app on day 14 when exam stress is still months away?' },
+      ],
+      chair: {
+        headline: 'FUNDED: high-stakes EdTech with real paying centers.',
+        summary: 'LingoBridge targets a real pain point in Southeast Asia and wisely sells to language centers instead of chasing student churn. Proving examiner-grade scoring accuracy will make this hard to beat.',
+        topFixes: ['Publish an AI-vs-human examiner accuracy benchmark', 'Convert monthly center pilots into annual per-seat contracts', 'Add 10-second before/after voice clips to boost student retention'],
+        betterPitch: 'AI IELTS speaking coach sold to language centers in Southeast Asia — 2 paying centers in Ho Chi Minh City.',
+        elevator: 'Millions of students in Vietnam and SEA struggle to practice oral English before IELTS. LingoBridge gives students 5-minute AI mock interviews scored to official rubrics, while language centers pay $180/month for cohort progress dashboards.',
+        average: 8.0, ins: 3, larpMeter: 8, decision: 'FUND',
+      },
+      meta: { mode: 'cached demo', models: ['gemini-3.5-flash-lite'], ms: 0, region: 'Vietnam (HCM)', intensity: 'savage', track: 'edtech' },
+    },
+  },
+  {
     id: 'blockpaws',
     label: 'BlockPaws (NFT dog walks)',
     pitch: "BlockPaws is Uber for dog walking, but every walk is minted as an NFT on our own Layer-1 blockchain. Our AI predicts your dog's mood using quantum sentiment analysis. We're pre-revenue, pre-product, and raising $5M at a $50M valuation.",
