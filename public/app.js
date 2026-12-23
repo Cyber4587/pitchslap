@@ -176,7 +176,7 @@
     listening = false;
     try { rec?.stop(); } catch { /* ignore */ }
     $('#micBtn').classList.remove('recording');
-    $('#micLabel').textContent = 'Speak pitch';
+    $('#micLabel').textContent = 'Speak';
     if (wasListening && autoSubmit && state.autoMode && pitchEl.value.trim().length >= MIN_CHARS && !state.busy) {
       toast('Got your spoken pitch — judging automatically...');
       unlockAudio();
@@ -509,16 +509,25 @@
   }
 
   function quickRepliesFor(j) {
-    if (j.id === 'shark') return ['We already have paying pilot users and a clear B2B monthly price.', 'Our unit economics give 85%+ gross margin with organic campus growth.'];
-    if (j.id === 'engineer') return ['We use deterministic verification + structured schemas, not a single prompt.', 'We benchmarked accuracy on real test cases with fast fallback handling.'];
-    return ['Users get value in under 10 seconds with zero setup or signup.', 'We tested with real students who use it weekly before exams and demos.'];
+    if (j.id === 'shark') return [
+      { label: 'We have paying pilots', text: 'We already have paying pilot customers and a clear recurring B2B monthly plan.' },
+      { label: '85%+ gross margin', text: 'Our lightweight AI pipeline gives 85%+ gross margin with organic campus growth.' },
+    ];
+    if (j.id === 'engineer') return [
+      { label: 'Deterministic scoring', text: 'We combine structured JSON schemas with deterministic verification, not a single prompt.' },
+      { label: 'Benchmarked + fallback', text: 'We benchmarked accuracy on real test cases and built fast automatic fallback handling.' },
+    ];
+    return [
+      { label: '10-sec zero-setup UX', text: 'Users get real value in under 10 seconds with zero account setup or friction.' },
+      { label: 'Weekly student habit', text: 'Students use it weekly before presentations, oral exams, and demo days.' },
+    ];
   }
 
   function judgeCard(j, prevScore) {
     const deltaTag = Number.isFinite(prevScore)
       ? `<span class="j-delta ${j.score > prevScore ? 'up' : j.score < prevScore ? 'down' : ''}">${prevScore} → ${j.score}</span>`
       : '';
-    const qrs = quickRepliesFor(j).map((q) => `<button type="button" class="qr-btn" data-reply="${esc(q)}">${esc(q)}</button>`).join('');
+    const qrs = quickRepliesFor(j).map((q) => `<button type="button" class="qr-btn" data-reply="${esc(q.text)}">${esc(q.label)}</button>`).join('');
     return `<article class="judge ${esc(j.id)} judge-enter" data-id="${esc(j.id)}">
       <div class="j-head">
         <div class="avatar">${AVATARS[j.id] || ''}</div>

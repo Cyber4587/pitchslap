@@ -2,7 +2,7 @@
 window.PITCHSLAP_DEMOS = [
   {
     id: 'lingobridge',
-    label: 'LingoBridge (EdTech oral exam AI)',
+    label: 'LingoBridge · EdTech',
     pitch: 'LingoBridge is an AI speaking coach for IELTS and university oral exams in Vietnam and Southeast Asia. Students practice 5-minute mock interviews on their phone; our AI scores pronunciation, grammar, and rubric fluency in real time and sends weekly progress reports to language centers. 120 students across 3 Ho Chi Minh City centers in pilot; 2 centers signed $180/month B2B subscriptions.',
     result: {
       judges: [
@@ -32,7 +32,7 @@ window.PITCHSLAP_DEMOS = [
   },
   {
     id: 'blockpaws',
-    label: 'BlockPaws (NFT dog walks)',
+    label: 'BlockPaws · Crypto',
     pitch: "BlockPaws is Uber for dog walking, but every walk is minted as an NFT on our own Layer-1 blockchain. Our AI predicts your dog's mood using quantum sentiment analysis. We're pre-revenue, pre-product, and raising $5M at a $50M valuation.",
     result: {
       judges: [
@@ -62,7 +62,7 @@ window.PITCHSLAP_DEMOS = [
   },
   {
     id: 'shopledger',
-    label: 'ShopLedger (market traders)',
+    label: 'ShopLedger · Fintech',
     pitch: 'ShopLedger is a WhatsApp bot for open-market traders in Lagos. Traders snap a photo of their handwritten sales notebook; our AI turns it into clean bookkeeping and a simple credit score they can share with microfinance lenders. 40 traders in our pilot, 22 already pay N2,000 per month.',
     result: {
       judges: [
@@ -92,7 +92,7 @@ window.PITCHSLAP_DEMOS = [
   },
   {
     id: 'studybuddy',
-    label: 'StudyBuddy AI (lecture to flashcards)',
+    label: 'StudyBuddy · Students',
     pitch: 'StudyBuddy AI turns any lecture recording into flashcards and quizzes for university students. Freemium model, $6 per month for unlimited lectures. We think every student in the world needs this.',
     result: {
       judges: [
