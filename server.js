@@ -27,12 +27,26 @@ function wrapRes(res) {
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'DENY');
   if (url.pathname.startsWith('/api/')) {
     const name = url.pathname.slice(5).replace(/[^a-z]/g, '');
     const file = path.join(root, 'api', `${name}.js`);
     if (!name || !fs.existsSync(file)) { res.statusCode = 404; return res.end('{}'); }
-    let raw = '';
-    for await (const c of req) raw += c;
+    const maxBytes = name === 'roast' ? 4.5 * 1024 * 1024 : 64 * 1024;
+    let bytes = 0;
+    const chunks = [];
+    for await (const c of req) {
+      bytes += c.length;
+      if (bytes > maxBytes) {
+        res.statusCode = 413;
+        res.setHeader('Content-Type', 'application/json');
+        return res.end(JSON.stringify({ error: 'Request payload too large.' }));
+      }
+      chunks.push(c);
+    }
+    const raw = Buffer.concat(chunks).toString('utf8');
     try { req.body = raw ? JSON.parse(raw) : {}; } catch { req.body = {}; }
     const mod = await import(pathToFileURL(file).href);
     return mod.default(req, wrapRes(res));

@@ -1,5 +1,6 @@
 import { cleanText, isValidEmail } from './_core.js';
 import { readBody } from './_gemini.js';
+import { guardApi } from './_guard.js';
 
 const PLANS = ['free', 'founder', 'cohort'];
 
@@ -7,6 +8,7 @@ const PLANS = ['free', 'founder', 'cohort'];
 // If WAITLIST_WEBHOOK_URL is set (e.g. a Google Sheets / Zapier / Discord webhook), entries are forwarded there too.
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+  if (!guardApi(req, res, { bucket: 'waitlist', max: 12, windowMs: 60000, maxBytes: 8 * 1024 })) return;
   const b = readBody(req);
   const email = cleanText(b.email, 254).toLowerCase();
   if (!isValidEmail(email)) return res.status(400).json({ error: 'Enter a valid email.' });

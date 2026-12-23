@@ -42,6 +42,14 @@
 
   const updateCount = () => { $('#count').textContent = `${pitchEl.value.length} / 2000`; };
   pitchEl.addEventListener('input', () => { updateCount(); $$('.chip').forEach((c) => c.classList.remove('on')); });
+  pitchEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); unlockAudio(); roast(); }
+  });
+  document.addEventListener('paste', (e) => {
+    if (state.busy) return;
+    const f = [...(e.clipboardData?.files || [])].find((x) => x.type === 'application/pdf' || /^image\//.test(x.type));
+    if (f) { e.preventDefault(); handleDeckFile(f); }
+  });
 
   $('#intensity').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -70,15 +78,22 @@
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   let listening = false;
-  function stopMic() {
+  function stopMic(autoJudge = false) {
+    const was = listening;
     listening = false;
     try { rec?.stop(); } catch { /* ignore */ }
     $('#micBtn').classList.remove('recording');
     $('#micLabel').textContent = 'Speak pitch';
+    if (was && autoJudge && pitchEl.value.trim().length >= 12 && !state.busy) {
+      toast('Got your pitch — judging automatically...');
+      unlockAudio();
+      setTimeout(() => roast(), 350);
+    }
   }
   $('#micBtn').addEventListener('click', () => {
+    if (state.busy) return;
     if (!SpeechRec) { toast('Live mic requires Chrome or Edge. You can still type or upload a PDF.'); return; }
-    if (listening) { stopMic(); return; }
+    if (listening) { stopMic(true); return; }
     try {
       rec = new SpeechRec();
       rec.continuous = true;
@@ -160,7 +175,11 @@
       const kb = Math.max(1, Math.round(encoded.bytes / 1024));
       $('#deckName').textContent = `${state.deck.name} (${kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`})`;
       $('#deckChip').classList.remove('hidden');
-      toast('Deck attached. Hit Slap My Pitch to roast it.');
+      if (!state.busy) {
+        toast('Deck attached — judging automatically...', 2000);
+        unlockAudio();
+        setTimeout(() => { if (state.deck && !state.busy) roast(); }, 450);
+      }
     } catch (e) {
       toast(e.message || 'Could not load that file.');
     }
@@ -260,18 +279,20 @@
 
   async function roast(pitchOverride) {
     if (state.busy) return;
+    if (listening) stopMic(false);
     const pitch = (pitchOverride ?? pitchEl.value).trim();
     const deckPayload = pitchOverride ? null : state.deck;
     if (!deckPayload && pitch.length < 12) { toast('Give the panel at least one real sentence, or attach a pitch deck.'); pitchEl.focus(); return; }
     stopAudio();
     state.busy = true;
     $('#roastBtn').disabled = true;
+    $('#autoFixBtn').disabled = true;
+    $('#autoFixBtnTop').disabled = true;
     hud(true);
-    const minShow = sleep(1400);
     let result;
     try {
       const ctrl = new AbortController();
-      const to = setTimeout(() => ctrl.abort(), deckPayload ? 75000 : 55000);
+      const to = setTimeout(() => ctrl.abort(), deckPayload ? 65000 : 45000);
       const r = await fetch('/api/roast', {
         method: 'POST', headers: { 'content-type': 'application/json' }, signal: ctrl.signal,
         body: JSON.stringify({
@@ -291,13 +312,14 @@
       const demo = DEMOS.find((d) => d.pitch.trim() === pitch);
       result = demo ? structuredClone(demo.result) : localRoast(pitch || deckPayload?.name || 'Uploaded pitch deck');
       result.meta.mode = demo ? 'cached demo (AI offline)' : 'offline heuristic (AI offline)';
-      toast('Live AI unavailable, showing the offline demo panel.', 3200);
+      toast(err.message || 'Live AI unavailable, showing the offline demo panel.', 3200);
     }
     setStep(3);
-    await minShow;
     hud(false);
     state.busy = false;
     $('#roastBtn').disabled = false;
+    $('#autoFixBtn').disabled = false;
+    $('#autoFixBtnTop').disabled = false;
     state.pitch = result.pitch || pitch || deckPayload?.name || '';
     render(result, true);
   }
@@ -335,7 +357,23 @@
     return `<div class="ring" aria-label="Score ${score} out of 10"><svg viewBox="0 0 58 58"><circle class="track" cx="29" cy="29" r="24" fill="none" stroke-width="6"/><circle class="bar" cx="29" cy="29" r="24" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-target="${C * (1 - score / 10)}"/></svg><span class="score-num">${score}</span></div>`;
   }
 
+  function quickRepliesFor(j) {
+    if (j.id === 'shark') return [
+      { label: 'Paying pilots', text: 'We already have paying pilot customers and a clear recurring B2B monthly plan.' },
+      { label: '85% margin', text: 'Our lightweight AI pipeline delivers 85%+ gross margin with organic campus growth.' },
+    ];
+    if (j.id === 'engineer') return [
+      { label: 'Real tech moat', text: 'We combine structured JSON schemas with deterministic verification, not a single prompt.' },
+      { label: 'Benchmarked', text: 'We benchmarked accuracy on real test cases with fast automatic fallback handling.' },
+    ];
+    return [
+      { label: '10-sec zero setup', text: 'Users get value in under 10 seconds with zero account setup or friction.' },
+      { label: 'Weekly habit', text: 'Students use it every week before oral exams, classes, and demo days.' },
+    ];
+  }
+
   function judgeCard(j) {
+    const qrs = quickRepliesFor(j).map((q) => `<button type="button" class="qr-btn" data-reply="${esc(q.text)}">${esc(q.label)}</button>`).join('');
     return `<article class="judge ${esc(j.id)}" data-id="${esc(j.id)}">
       <div class="j-head">
         <div class="avatar">${AVATARS[j.id] || ''}</div>
@@ -352,8 +390,9 @@
       ${j.fix ? `<p class="j-fix"><b>Fix:</b> ${esc(j.fix)}</p>` : ''}
       <div class="clap">
         <p class="q">${icon('message')}<span>${esc(j.question || 'Anything to add?')}</span></p>
+        <div class="quick-replies">${qrs}</div>
         <div class="clap-row">
-          <input type="text" maxlength="600" placeholder="Clap back with your answer" aria-label="Answer ${esc(j.name)}" />
+          <input type="text" maxlength="600" placeholder="Clap back (or tap a quick reply)" aria-label="Answer ${esc(j.name)}" />
           <button type="button" class="btn sm clap-btn" aria-label="Send answer to ${esc(j.name)}">${icon('send')}</button>
         </div>
       </div>
@@ -440,6 +479,12 @@
       return;
     }
     if (e.target.closest('.clap-btn')) clapBack(card, j);
+    if (e.target.closest('.qr-btn')) {
+      const reply = e.target.closest('.qr-btn').dataset.reply || '';
+      const inp = $('.clap-row input', card);
+      if (inp) inp.value = reply;
+      clapBack(card, j);
+    }
   });
   $('#judges').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && e.target.matches('.clap-row input')) {
@@ -468,6 +513,12 @@
     }
     const delta = newScore - j.score;
     j.score = newScore;
+    j.vote = newScore >= 6 ? 'IN' : 'OUT';
+    const voteEl = $('.vote', card);
+    if (voteEl) {
+      voteEl.className = `vote ${j.vote}`;
+      voteEl.innerHTML = `${icon(j.vote === 'IN' ? 'check' : 'alert')}${j.vote === 'IN' ? "I'M IN" : "I'M OUT"}`;
+    }
     let rep = $('.reply', card);
     if (!rep) { rep = document.createElement('p'); rep.className = 'reply'; $('.clap', card).appendChild(rep); }
     rep.innerHTML = `${esc(reply)} <span class="delta ${delta > 0 ? 'up' : delta < 0 ? 'down' : ''}">${delta > 0 ? '+' : ''}${delta} → ${newScore}/10</span>`;
@@ -486,7 +537,7 @@
   function recomputePanel() {
     const js = state.result.judges;
     const avg = js.reduce((a, j) => a + j.score, 0) / js.length;
-    const ins = js.filter((j) => j.vote === 'IN' || j.score >= 7).length;
+    const ins = js.filter((j) => j.vote === 'IN').length;
     const c = state.result.chair;
     c.average = Math.round(avg * 10) / 10;
     c.ins = ins;
@@ -542,10 +593,13 @@
   function browserSpeak(text, voice) {
     return new Promise((resolve) => {
       if (!('speechSynthesis' in window)) return resolve();
+      let done = false;
+      const finish = () => { if (!done) { done = true; clearTimeout(guard); resolve(); } };
+      const guard = setTimeout(finish, Math.max(8000, text.length * 90));
       const u = new SpeechSynthesisUtterance(text);
-      u.rate = 0.96;
+      u.rate = 0.98;
       u.pitch = { Charon: 0.75, Kore: 1, Puck: 1.3, Despina: 1.08 }[voice] || 1;
-      u.onend = resolve; u.onerror = resolve;
+      u.onend = finish; u.onerror = finish;
       speechSynthesis.speak(u);
     });
   }
@@ -554,7 +608,7 @@
     const gen = state.gen;
     try {
       if (!actx) throw new Error('no ctx');
-      const buf = await Promise.race([fetchVoice(text, voice), sleep(20000).then(() => { throw new Error('slow'); })]);
+      const buf = await Promise.race([fetchVoice(text, voice), sleep(12000).then(() => { throw new Error('slow'); })]);
       if (gen !== state.gen) return;
       await playBuffer(buf);
     } catch {
@@ -611,15 +665,17 @@
     state.playing = false;
   });
   const autoFix = () => {
+    if (state.busy || !state.result) return;
     const c = state.result.chair;
     const fixed = c.elevator || c.betterPitch;
     if (!fixed) return;
+    clearDeck();
     pitchEl.value = fixed;
     updateCount();
     $$('.chip').forEach((x) => x.classList.remove('on'));
     $('#pitchCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
-    toast('Pitch rewritten by the Gavel. Re-roasting...', 2200);
-    setTimeout(() => roast(fixed), 900);
+    toast('Pitch rewritten by the Gavel. Re-roasting...', 2000);
+    roast(fixed);
   };
   $('#autoFixBtn').addEventListener('click', () => { unlockAudio(); autoFix(); });
   $('#autoFixBtnTop').addEventListener('click', () => { unlockAudio(); autoFix(); });
