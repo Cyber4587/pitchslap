@@ -2,7 +2,7 @@
 window.PITCHSLAP_DEMOS = [
   {
     id: 'lingobridge',
-    label: 'LingoBridge · EdTech',
+    label: 'LingoBridge (EdTech oral exam AI)',
     pitch: 'LingoBridge is an AI speaking coach for IELTS and university oral exams in Vietnam and Southeast Asia. Students practice 5-minute mock interviews on their phone; our AI scores pronunciation, grammar, and rubric fluency in real time and sends weekly progress reports to language centers. 120 students across 3 Ho Chi Minh City centers in pilot; 2 centers signed $180/month B2B subscriptions.',
     result: {
       judges: [
@@ -10,11 +10,11 @@ window.PITCHSLAP_DEMOS = [
           roast: "B2B language centers already paying $180 a month in Ho Chi Minh City? You skipped the broke-student trap. Smart.",
           strengths: ['Paying B2B EdTech centers validate willingness to pay', 'High-stakes IELTS market with recurring cohorts'], redFlags: ['Need to prove centers renew after one exam cycle', 'Sales cycle to schools can slow down growth'],
           fix: 'Lock in annual per-seat contracts with centers and add an automated parent progress report.', question: 'What is your net retention rate after a student finishes their IELTS exam?' },
-        { id: 'engineer', name: 'Ada Kernel', role: 'The Principal Engineer', voice: 'Kore', score: 7, vote: 'IN',
+        { id: 'engineer', name: 'Ada Kernel', role: 'The Principal Engineer', voice: 'Kore', score: 8, vote: 'IN',
           roast: "Real-time speech scoring tuned to Vietnamese English accents is actually hard — and actually defensible.",
           strengths: ['Accent-specific pronunciation data builds a real moat', 'Mobile-first voice loop has low friction'], redFlags: ['Audio latency on 4G networks needs careful streaming', 'Rubric calibration must match human examiners'],
           fix: 'Publish a benchmark comparing your AI band scores against certified IELTS examiners.', question: 'How close are your automated band scores to human IELTS graders on real recordings?' },
-        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 9, vote: 'IN',
+        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 8, vote: 'IN',
           roast: "Practicing speaking without feeling embarrassed in front of a teacher? Every student I know would use this.",
           strengths: ['Removes speaking anxiety with 5-minute daily drills', 'Clear outcome: higher exam band score'], redFlags: ['Needs offline-friendly replay for commuting students'],
           fix: 'Show a 10-second before/after pronunciation clip so students hear themselves improving.', question: 'What makes a student open the app on day 14 when exam stress is still months away?' },
@@ -32,7 +32,7 @@ window.PITCHSLAP_DEMOS = [
   },
   {
     id: 'blockpaws',
-    label: 'BlockPaws · Crypto',
+    label: 'BlockPaws (NFT dog walks)',
     pitch: "BlockPaws is Uber for dog walking, but every walk is minted as an NFT on our own Layer-1 blockchain. Our AI predicts your dog's mood using quantum sentiment analysis. We're pre-revenue, pre-product, and raising $5M at a $50M valuation.",
     result: {
       judges: [
@@ -40,7 +40,7 @@ window.PITCHSLAP_DEMOS = [
           roast: "A fifty million valuation for a dog walk receipt? Even the dog knows that's a bubble.",
           strengths: ['Pet care is a real, recurring spend'], redFlags: ['Pre-revenue at a $50M valuation', 'NFTs add cost, not customer value', 'Competing with Rover and Wag with no wedge'],
           fix: 'Drop the token, launch dog walking in one neighbourhood, and prove 50 paying repeat customers.', question: 'Who pays you, and why would they pay more because a walk is an NFT?' },
-        { id: 'engineer', name: 'Ada Kernel', role: 'The Principal Engineer', voice: 'Kore', score: 1, vote: 'OUT',
+        { id: 'engineer', name: 'Ada Kernel', role: 'The Principal Engineer', voice: 'Kore', score: 2, vote: 'OUT',
           roast: "Quantum sentiment analysis for dogs. I've seen less buzzword soup in a crypto whitepaper generator.",
           strengths: ['GPS walk tracking is easy to build'], redFlags: ['Building your own Layer-1 is a multi-year project', 'No data exists for dog mood prediction', '"Quantum" is doing zero real work here'],
           fix: 'Use a normal database, and if you want AI, start with simple photo-based activity summaries.', question: 'What exact data would your mood model train on?' },
@@ -55,14 +55,14 @@ window.PITCHSLAP_DEMOS = [
         topFixes: ['Delete the Layer-1 and NFTs entirely', 'Launch in one neighbourhood with 50 paying owners', 'Win on trust: vetted walkers, live GPS, photo reports'],
         betterPitch: 'Trusted neighbourhood dog walkers with live GPS and an AI photo report after every walk.',
         elevator: 'Busy owners worry about who walks their dog. We match vetted local walkers, show the walk live on a map, and send an AI-written photo summary afterwards. We charge per walk and grow street by street.',
-        average: 2.0, ins: 0, larpMeter: 86, decision: 'LARP',
+        average: 2.3, ins: 0, larpMeter: 89, decision: 'LARP',
       },
       meta: { mode: 'cached demo', models: ['gemini-2.5-flash'], ms: 0, region: 'Global', intensity: 'savage' },
     },
   },
   {
     id: 'shopledger',
-    label: 'ShopLedger · Fintech',
+    label: 'ShopLedger (market traders)',
     pitch: 'ShopLedger is a WhatsApp bot for open-market traders in Lagos. Traders snap a photo of their handwritten sales notebook; our AI turns it into clean bookkeeping and a simple credit score they can share with microfinance lenders. 40 traders in our pilot, 22 already pay N2,000 per month.',
     result: {
       judges: [
@@ -74,7 +74,7 @@ window.PITCHSLAP_DEMOS = [
           roast: "Handwriting OCR on crumpled market notebooks. Brave. Actually doable, which annoys me.",
           strengths: ['WhatsApp means zero app install', 'Multimodal models read handwriting well now'], redFlags: ['Credit scoring needs careful bias and fraud checks', 'Messy photos will hurt accuracy'],
           fix: 'Add a quick confirm step so traders correct the AI, and use those corrections to improve accuracy.', question: 'What happens when the AI misreads a number and a loan decision depends on it?' },
-        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 9, vote: 'IN',
+        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 8, vote: 'IN',
           roast: "My aunty would actually use this. That is the highest compliment I can give.",
           strengths: ['Uses the notebook traders already keep', 'Clear benefit: access to loans'], redFlags: ['Needs to work in Pidgin and Yoruba too'],
           fix: 'Send voice-note summaries in local languages so it feels like a helpful friend.', question: 'Will traders trust a bot with their money records?' },
@@ -85,14 +85,14 @@ window.PITCHSLAP_DEMOS = [
         topFixes: ['Add lender referral fees as a second revenue line', 'Add a trader confirm step to every AI reading', 'Support Pidgin and Yoruba voice notes'],
         betterPitch: 'Snap your sales notebook on WhatsApp, get clean books and a credit score lenders trust.',
         elevator: 'Millions of market traders keep sales in paper notebooks and cannot get loans. ShopLedger reads a WhatsApp photo, builds clean books, and gives lenders a trusted credit score. 22 of 40 pilot traders already pay.',
-        average: 8.0, ins: 3, larpMeter: 8, decision: 'FUND',
+        average: 7.7, ins: 3, larpMeter: 11, decision: 'FUND',
       },
       meta: { mode: 'cached demo', models: ['gemini-2.5-flash'], ms: 0, region: 'Nigeria', intensity: 'savage' },
     },
   },
   {
     id: 'studybuddy',
-    label: 'StudyBuddy · Students',
+    label: 'StudyBuddy AI (lecture to flashcards)',
     pitch: 'StudyBuddy AI turns any lecture recording into flashcards and quizzes for university students. Freemium model, $6 per month for unlimited lectures. We think every student in the world needs this.',
     result: {
       judges: [
@@ -104,7 +104,7 @@ window.PITCHSLAP_DEMOS = [
           roast: "Speech to text, then flashcards. That's a weekend project, not a moat.",
           strengths: ['Very buildable with current models'], redFlags: ['Easily copied', 'Long audio is expensive to process'],
           fix: 'Build a moat with spaced-repetition data that shows which questions each student keeps missing.', question: 'What data do you collect that a competitor cannot?' },
-        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 7, vote: 'IN',
+        { id: 'user', name: 'Mo Everyday', role: 'The Real User', voice: 'Puck', score: 6, vote: 'IN',
           roast: "I'd use it the night before the exam, then forget it exists until the next one.",
           strengths: ['Saves real time', 'Easy to understand'], redFlags: ['$6 a month is a lot for a broke student'],
           fix: 'Offer an exam-week pass instead of a monthly subscription.', question: 'Why would I keep paying after finals?' },
@@ -115,7 +115,7 @@ window.PITCHSLAP_DEMOS = [
         topFixes: ['Niche down to one exam, such as medical licensing', 'Use spaced-repetition data as the moat', 'Sell exam-week passes instead of monthly plans'],
         betterPitch: 'Turn medical lectures into spaced-repetition flashcards that predict what you will forget before boards.',
         elevator: 'Medical students drown in lecture hours before licensing exams. We turn recordings into flashcards, track what each student keeps forgetting, and focus revision there. Sold as an exam-season pass.',
-        average: 6.0, ins: 2, larpMeter: 38, decision: 'PIVOT',
+        average: 5.7, ins: 2, larpMeter: 41, decision: 'PIVOT',
       },
       meta: { mode: 'cached demo', models: ['gemini-2.5-flash'], ms: 0, region: 'Global', intensity: 'savage' },
     },

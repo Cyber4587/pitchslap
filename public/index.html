@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>PitchSlap — Three AI judges. Zero mercy.</title>
-  <meta name="description" content="Get your startup pitch roasted by 3 AI judges and 1 chair agent before the real judges do." />
+  <meta name="description" content="Get your startup pitch roasted by a live multi-agent AI judging panel before the real judges do." />
   <meta name="theme-color" content="#07090f" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="manifest" href="/manifest.json" />
   <meta property="og:title" content="PitchSlap — Three AI judges. Zero mercy." />
-  <meta property="og:description" content="A multi-agent Gemini roast panel (3 judges + 1 chair) that scores, roasts and rewrites your pitch, out loud." />
+  <meta property="og:description" content="A multi-agent Gemini roast panel that scores, roasts and rewrites your pitch, out loud." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
@@ -46,8 +46,6 @@
       <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="m12 15-3-3a22 22 0 0 1 2-4A13 13 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></symbol>
       <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></symbol>
       <symbol id="i-grad" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
-      <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
-      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M23 4v6h-6"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
     </defs>
   </svg>
 
@@ -55,109 +53,70 @@
 
   <header class="topbar">
     <a href="/" class="brand" aria-label="PitchSlap home">
-      <img src="/favicon.svg" alt="" width="32" height="32" />
+      <img src="/favicon.svg" alt="" width="34" height="34" />
       <span>Pitch<b>Slap</b></span>
     </a>
-    <nav class="top-actions" aria-label="Primary">
+    <div class="top-actions">
       <a href="#pricing" class="btn ghost sm nav-link">Pricing</a>
-      <a href="/deck.html" class="btn ghost sm nav-link">Investor Deck</a>
-      <span id="statusPill" class="pill" title="Checking whether Gemini API is reachable"><span class="dot"></span><span id="statusText">Checking AI</span></span>
-      <button id="tourBtn" class="btn ghost sm" type="button" title="Hands-free guided tour: loads a sample pitch, runs the judging room, and walks through every feature"><svg class="ic"><use href="#i-compass"/></svg><span id="tourLabel">Auto-Pilot</span></button>
-    </nav>
+      <a href="/deck.html" class="btn ghost sm nav-link">Investor deck</a>
+      <span id="statusPill" class="pill" title="AI status"><span class="dot"></span><span id="statusText">Checking AI</span></span>
+      <button id="tourBtn" class="btn ghost sm" type="button"><svg class="ic"><use href="#i-compass"/></svg><span>Auto-Pilot</span></button>
+    </div>
   </header>
 
   <main>
     <section class="hero" id="top">
-      <p class="eyebrow"><svg class="ic"><use href="#i-grad"/></svg> 3 AI Judges + 1 Chair</p>
-      <h1>Face the AI panel <span class="grad">before demo day.</span></h1>
-      <p class="sub">Paste your pitch, drop a PDF deck, or speak into your mic. Get scored, roasted out loud, and rewritten in seconds.</p>
+      <p class="eyebrow"><svg class="ic"><use href="#i-grad"/></svg> Agora EdTech &amp; Startup Pitch Studio</p>
+      <h1>Get roasted by AI<br /><span class="grad">before the judges do.</span></h1>
+      <p class="sub">Upload a PDF deck, snap a slide, or speak your pitch out loud. Three independent AI judges score it, grill you in neural voices, and rewrite it so you win.</p>
+      <div class="hero-pills" aria-hidden="true">
+        <span><svg class="ic"><use href="#i-file"/></svg> PDF &amp; Slide Reader</span>
+        <span><svg class="ic"><use href="#i-mic"/></svg> Live Mic Pitching</span>
+        <span><svg class="ic"><use href="#i-play"/></svg> 4 Neural Judge Voices</span>
+      </div>
     </section>
 
     <section class="card pitch-card" id="pitchCard" aria-label="Your pitch">
       <div class="presets-row">
-        <span class="label">Try a sample</span>
+        <span class="label">Try a pitch</span>
         <div class="chips" id="presets" role="list"></div>
       </div>
-
-      <div class="composer">
-        <label for="pitch" class="sr-only">Your pitch</label>
-        <textarea id="pitch" rows="4" placeholder="Paste your pitch (Ctrl+Enter to judge), drop or Ctrl+V a PDF/slide, or click Speak..."></textarea>
-        <div class="composer-bar">
-          <div class="composer-tools">
-            <label class="tool-btn" for="deckFile" title="Attach a PDF pitch deck or slide image"><svg class="ic"><use href="#i-clip"/></svg><span>PDF / Image</span></label>
-            <input id="deckFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="sr-only" />
-            <label class="tool-btn" for="deckCam" title="Snap a photo of a slide"><svg class="ic"><use href="#i-camera"/></svg><span>Snap</span></label>
-            <input id="deckCam" type="file" accept="image/*" capture="environment" class="sr-only" />
-            <button id="micBtn" class="tool-btn" type="button" title="Speak your pitch using your microphone"><svg class="ic"><use href="#i-mic"/></svg><span id="micLabel">Speak</span></button>
-          </div>
-          <span class="count" id="count">0 / 2,000</span>
-        </div>
+      <label for="pitch" class="sr-only">Your pitch</label>
+      <textarea id="pitch" rows="5" maxlength="2000" placeholder="Paste your pitch, drop a PDF/slide here, or tap Speak Pitch... e.g. We are building an EdTech platform that..."></textarea>
+      <div class="deck-row">
+        <label class="btn ghost sm file-btn" for="deckFile"><svg class="ic"><use href="#i-clip"/></svg><span>Attach deck (PDF / image)</span></label>
+        <input id="deckFile" type="file" accept="application/pdf,image/png,image/jpeg,image/webp" class="sr-only" />
+        <label class="btn ghost sm file-btn" for="deckCam"><svg class="ic"><use href="#i-camera"/></svg><span>Snap slide</span></label>
+        <input id="deckCam" type="file" accept="image/*" capture="environment" class="sr-only" />
+        <button id="micBtn" class="btn ghost sm" type="button"><svg class="ic"><use href="#i-mic"/></svg><span id="micLabel">Speak pitch</span></button>
+        <span id="deckChip" class="deck-chip hidden"><svg class="ic"><use href="#i-file"/></svg><span id="deckName"></span><button type="button" id="deckClear" aria-label="Remove deck"><svg class="ic"><use href="#i-x"/></svg></button></span>
       </div>
-
-      <span id="deckChip" class="deck-chip hidden"><svg class="ic"><use href="#i-file"/></svg><span id="deckName"></span><button type="button" id="deckClear" aria-label="Remove deck"><svg class="ic"><use href="#i-x"/></svg></button></span>
-      <p id="inputError" class="inline-err hidden" role="alert"></p>
-
-      <details class="settings-box" id="settingsBox">
-        <summary class="settings-summary">
-          <span><svg class="ic"><use href="#i-sliders"/></svg> Settings</span>
-          <span class="settings-pills" id="settingsSummary">EdTech Sprint · Vietnam (HCM) · Savage · Auto ON</span>
-        </summary>
-        <div class="controls">
-          <div class="control">
-            <span class="label"><svg class="ic"><use href="#i-grad"/></svg> Track</span>
-            <div class="seg" id="track" role="radiogroup" aria-label="Judging track">
-              <button type="button" role="radio" data-v="edtech" aria-checked="true" class="on">EdTech Sprint</button>
-              <button type="button" role="radio" data-v="startup" aria-checked="false">General VC</button>
-            </div>
-          </div>
-          <div class="control">
-            <label for="region" class="label"><svg class="ic"><use href="#i-globe"/></svg> Market</label>
-            <div class="region-wrap">
-              <select id="region"></select>
-              <input id="customRegion" class="hidden" type="text" maxlength="60" placeholder="Your city or country" aria-label="Custom market" />
-            </div>
-          </div>
-          <div class="control">
-            <span class="label"><svg class="ic"><use href="#i-flame"/></svg> Heat</span>
-            <div class="seg" id="intensity" role="radiogroup" aria-label="Roast intensity">
-              <button type="button" role="radio" data-v="gentle" aria-checked="false">Gentle</button>
-              <button type="button" role="radio" data-v="honest" aria-checked="false">Honest</button>
-              <button type="button" role="radio" data-v="savage" aria-checked="true" class="on">Savage</button>
-            </div>
-          </div>
-          <div class="control">
-            <span class="label"><svg class="ic"><use href="#i-play"/></svg> Automation</span>
-            <label class="auto-toggle" title="Automatically judge uploaded/dropped decks and speak the chair verdict aloud">
-              <input id="autoSpeakChk" type="checkbox" checked />
-              <span>Auto-judge uploads &amp; speak verdict</span>
-            </label>
+      <div class="controls">
+        <div class="control">
+          <span class="label"><svg class="ic"><use href="#i-grad"/></svg> Track</span>
+          <div class="seg" id="track" role="radiogroup" aria-label="Judging track">
+            <button type="button" role="radio" data-v="edtech" aria-checked="true" class="on">EdTech Sprint</button>
+            <button type="button" role="radio" data-v="startup" aria-checked="false">General VC</button>
           </div>
         </div>
-      </details>
-
-      <div class="submit-row">
-        <button id="roastBtn" class="btn primary xl" type="button"><svg class="ic"><use href="#i-zap"/></svg><span id="roastBtnText">Slap My Pitch</span></button>
-        <button id="exampleBtn" class="btn ghost xl-side" type="button" title="Preview a clearly labelled cached example ruling without calling the AI"><svg class="ic"><use href="#i-eye"/></svg><span>See an example</span></button>
+        <div class="control">
+          <label for="region" class="label"><svg class="ic"><use href="#i-globe"/></svg> Market</label>
+          <div class="region-wrap">
+            <select id="region"></select>
+            <input id="customRegion" class="hidden" type="text" maxlength="60" placeholder="Your city or country" aria-label="Custom market" />
+          </div>
+        </div>
+        <div class="control">
+          <span class="label"><svg class="ic"><use href="#i-flame"/></svg> Heat</span>
+          <div class="seg" id="intensity" role="radiogroup" aria-label="Roast intensity">
+            <button type="button" role="radio" data-v="gentle" aria-checked="false">Gentle</button>
+            <button type="button" role="radio" data-v="honest" aria-checked="false">Honest</button>
+            <button type="button" role="radio" data-v="savage" aria-checked="true" class="on">Savage</button>
+          </div>
+        </div>
+        <span class="count" id="count">0 / 2000</span>
       </div>
-      <div id="liveProgress" class="live-progress hidden" role="status" aria-live="polite">
-        <span class="spin" aria-hidden="true"></span>
-        <span id="liveProgressText">3 judges + 1 chair are reviewing your pitch...</span>
-      </div>
-    </section>
-
-    <section id="errorBanner" class="card error-banner hidden" role="alert">
-      <div class="err-copy">
-        <p class="err-title"><svg class="ic"><use href="#i-alert"/></svg> <span id="errorTitle">Live AI request failed</span></p>
-        <p class="muted" id="errorDetail"></p>
-      </div>
-      <div class="err-actions">
-        <button id="retryBtn" class="btn primary sm" type="button"><svg class="ic"><use href="#i-refresh"/></svg><span>Retry Live AI</span></button>
-        <button id="offlineBtn" class="btn ghost sm" type="button"><span>Use Offline Panel</span></button>
-      </div>
-    </section>
-
-    <section id="exampleBanner" class="example-banner hidden" aria-live="polite">
-      <span><svg class="ic"><use href="#i-eye"/></svg> <b>Example ruling (cached sample)</b> — Each judge has a distinct score. Paste your own pitch above and click <b>Slap My Pitch</b> for a live AI ruling.</span>
+      <button id="roastBtn" class="btn primary xl" type="button"><svg class="ic"><use href="#i-zap"/></svg><span>Slap My Pitch</span></button>
     </section>
 
     <section id="spotlight" class="spotlight hidden" aria-live="polite">
@@ -165,11 +124,9 @@
       <div class="spot-body">
         <p class="spot-kicker" id="spotKicker">Panel verdict</p>
         <h2 id="spotHeadline">The panel has spoken.</h2>
-        <p id="spotDelta" class="score-delta hidden"></p>
-        <p id="spotNext" class="spot-next"></p>
         <div class="spot-actions">
-          <button class="btn primary sm" id="playPanelBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Panel (3 Judges + 1 Chair)</span></button>
-          <button class="btn ghost sm" id="autoFixBtnTop" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Judge</span></button>
+          <button class="btn primary sm" id="playPanelBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear the Panel</span></button>
+          <button class="btn ghost sm" id="autoFixBtnTop" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix My Pitch</span></button>
           <button class="btn ghost sm" id="jumpVerdictBtn" type="button"><svg class="ic"><use href="#i-arrow-down"/></svg><span>See Fixes</span></button>
         </div>
       </div>
@@ -185,27 +142,26 @@
       <details><summary>Extracted pitch the judges evaluated</summary><p id="deckText" class="elevator"></p></details>
     </section>
 
-    <section id="panel" class="panel-section hidden" aria-label="Judges">
+    <section id="panel" class="panel-section" aria-label="Judges">
       <div class="section-head">
-        <h2>The Judging Room</h2>
-        <p class="muted" id="panelNote">Three independent AI judges enter one by one. Tap "Strengths, risks &amp; fix" on any card to inspect details, or clap back to change their score.</p>
+        <h2>The Panel</h2>
+        <p class="muted" id="panelNote">Each judge is an independent AI agent with its own lens and voice. Answer their question to change their score.</p>
       </div>
       <div class="judges" id="judges"></div>
     </section>
 
-    <section id="verdict" class="card verdict hidden" aria-label="Final ruling">
+    <section id="verdict" class="card verdict" aria-label="Final ruling">
       <div class="verdict-top">
         <div class="gavel-id">
           <div class="avatar chair" id="chairAvatar"></div>
           <div>
-            <p class="j-role">Panel Chair (4th voice)</p>
+            <p class="j-role">Panel Chair</p>
             <h3>The Gavel</h3>
           </div>
         </div>
         <div class="stamp" id="stamp">PIVOT</div>
       </div>
       <h2 class="verdict-headline" id="vHeadline"></h2>
-      <p id="vDelta" class="score-delta hidden"></p>
       <p class="verdict-summary" id="vSummary"></p>
       <div class="metrics">
         <div class="meter-wrap">
@@ -223,7 +179,7 @@
         <div class="stat"><p class="stat-num"><b id="avgNum">0</b>/10</p><p class="meter-label">Panel average</p></div>
         <div class="stat"><p class="stat-num"><b id="insNum">0</b>/3</p><p class="meter-label">Judges IN</p></div>
       </div>
-      <div class="fix-grid" id="fixesAnchor">
+      <div class="fix-grid">
         <div>
           <h4><svg class="ic"><use href="#i-wrench"/></svg> Top fixes</h4>
           <ol id="vFixes" class="fixes"></ol>
@@ -239,8 +195,8 @@
         <div class="bars" id="historyBars"></div>
       </div>
       <div class="verdict-actions">
-        <button class="btn primary" id="autoFixBtn" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Judge</span></button>
-        <button class="btn ghost" id="hearVerdictBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Chair Verdict</span></button>
+        <button class="btn primary" id="autoFixBtn" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Roast</span></button>
+        <button class="btn ghost" id="hearVerdictBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Verdict</span></button>
         <button class="btn ghost" id="copyBtn" type="button"><svg class="ic"><use href="#i-copy"/></svg><span>Copy Roast</span></button>
         <button class="btn ghost" id="printBtn" type="button"><svg class="ic"><use href="#i-printer"/></svg><span>Print Scorecard</span></button>
       </div>
@@ -249,7 +205,7 @@
     <section class="pricing" id="pricing" aria-label="Pricing">
       <div class="section-head">
         <h2><svg class="ic"><use href="#i-rocket"/></svg> Pricing</h2>
-        <p class="muted">Free to try. Paid plans for founders who pitch for real, and for the cohorts that judge them.</p>
+        <p class="muted">Free to try. Paid plans for founders who pitch for real, and for the programs that judge them.</p>
       </div>
       <div class="plans">
         <article class="plan">
@@ -262,7 +218,7 @@
           <span class="tag">Most popular</span>
           <h3>Founder Pro</h3>
           <p class="price"><b>$12</b>/month</p>
-          <ul><li>Unlimited roasts and clap-backs</li><li>PDF deck and slide-photo reading</li><li>Neural voices (3 judges + 1 chair)</li><li>Score history and printable scorecards</li></ul>
+          <ul><li>Unlimited roasts and clap-backs</li><li>PDF deck and slide-photo reading</li><li>Neural judge voices</li><li>Score history and printable scorecards</li></ul>
           <button class="btn primary plan-btn" data-plan="founder" type="button">Join the waitlist</button>
         </article>
         <article class="plan">
@@ -278,7 +234,7 @@
           <input id="wlEmail" type="email" inputmode="email" autocomplete="email" placeholder="you@startup.com" required />
           <label class="sr-only" for="wlPlan">Plan</label>
           <select id="wlPlan"><option value="founder">Founder Pro</option><option value="cohort">Cohort pilot</option><option value="free">Just updates</option></select>
-          <button class="btn primary" id="wlBtn" type="submit"><svg class="ic"><use href="#i-send"/></svg><span id="wlBtnText">Get early access</span></button>
+          <button class="btn primary" type="submit"><svg class="ic"><use href="#i-send"/></svg><span>Get early access</span></button>
         </div>
         <p class="muted wl-msg" id="wlMsg">Founding members get Founder Pro at half price for life.</p>
       </form>
@@ -287,15 +243,15 @@
     <section class="card inspector" id="inspector" aria-label="How it works">
       <details class="insp-details">
         <summary class="insp-summary">
-          <span><svg class="ic"><use href="#i-cpu"/></svg> Under the hood — 3 judges + 1 chair Gemini architecture</span>
+          <span><svg class="ic"><use href="#i-cpu"/></svg> Under the hood — 5-stage multi-agent Gemini architecture</span>
           <span class="muted insp-hint">Click to inspect pipeline &amp; telemetry</span>
         </summary>
         <div class="pipeline" style="margin-top:16px">
-          <div class="stage"><b>0. Deck Reader</b><span>Multimodal Gemini reads PDF decks or slide photos into a faithful summary</span></div>
-          <div class="stage"><b>1. 3 Judge Agents</b><span>Shark VC, Principal Engineer, and Real User run in parallel with JSON schemas</span></div>
-          <div class="stage"><b>2. Panel Math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
-          <div class="stage"><b>3. 1 Chair Agent</b><span>The Gavel synthesizes the 3 judges, writes fixes and a rewritten pitch</span></div>
-          <div class="stage"><b>4. Neural Voices</b><span>Gemini TTS — 3 judge voices + 1 chair voice, with browser fallback</span></div>
+          <div class="stage"><b>0. Deck Reader agent</b><span>Multimodal Gemini reads PDF decks or slide photos into a faithful summary</span></div>
+          <div class="stage"><b>1. Parallel judge agents</b><span>3 Gemini agents, separate personas and lenses, structured JSON schema output</span></div>
+          <div class="stage"><b>2. Panel math</b><span>Deterministic, explainable scoring decides FUND / PIVOT / LARP</span></div>
+          <div class="stage"><b>3. Chair agent</b><span>Synthesizes the judges, writes fixes and a rewritten pitch</span></div>
+          <div class="stage"><b>4. Neural voices</b><span>Gemini TTS, one distinct voice per judge</span></div>
         </div>
         <dl class="meta" id="meta"></dl>
       </details>
@@ -303,9 +259,23 @@
   </main>
 
   <footer class="foot">
-    <p>PitchSlap · Live AI judging room (3 judges + 1 chair). Powered by Google Gemini. <a href="/deck.html" class="foot-link">Investor Deck</a></p>
+    <p>PitchSlap · Multi-agent AI pitch rehearsal &amp; deck review. Powered by Google Gemini. <a href="/deck.html" style="color:#93b4ff">Investor deck</a>.</p>
     <button class="btn ghost sm" id="toTop" type="button"><svg class="ic"><use href="#i-arrow-up"/></svg><span>Back to top</span></button>
   </footer>
+
+  <!-- Live Scan HUD -->
+  <div id="hud" class="hud hidden" role="status" aria-live="assertive">
+    <div class="hud-box">
+      <div class="laser" aria-hidden="true"></div>
+      <p class="hud-title">The panel is reading your pitch</p>
+      <p class="hud-timer"><span id="hudTime">0.0</span>s</p>
+      <ol class="hud-steps" id="hudSteps">
+        <li data-s="0">Deck Reader and 3 judge agents at work</li>
+        <li data-s="1">Scoring and voting</li>
+        <li data-s="2">The Gavel writes the ruling</li>
+      </ol>
+    </div>
+  </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 

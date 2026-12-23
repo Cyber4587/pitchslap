@@ -1,15 +1,11 @@
 import { JUDGES, REBUT_SCHEMA, cleanText, clamp, normalizeIntensity, rebutPrompt } from './_core.js';
 import { generateJSON, readBody } from './_gemini.js';
-import { guardApi } from './_guard.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
-  if (!guardApi(req, res, { bucket: 'rebut', max: 24, windowMs: 60000, maxBytes: 32 * 1024 })) return;
   const b = readBody(req);
   const judge = JUDGES.find((j) => j.id === b.judgeId);
-  const rawAnswer = String(b.answer ?? '').trim();
-  if (rawAnswer.length > 600) return res.status(400).json({ error: 'Answer must be 600 characters or fewer.' });
-  const answer = cleanText(rawAnswer, 600);
+  const answer = cleanText(b.answer, 600);
   if (!judge || answer.length < 3) return res.status(400).json({ error: 'Pick a judge and type a real answer.' });
   const score = clamp(b.score, 1, 10);
   try {
