@@ -380,30 +380,15 @@
     if (ms) toast._t = setTimeout(() => t.classList.add('hidden'), ms);
   };
 
-  let hudTimer;
-  function hud(on) {
-    const h = $('#hud');
+  function hud(on, msg) {
+    const bar = $('#liveProgress');
+    if (!bar) return;
     if (on) {
-      h.classList.remove('hidden');
-      const t0 = performance.now();
-      setStep(0);
-      hudTimer = setInterval(() => {
-        const s = (performance.now() - t0) / 1000;
-        $('#hudTime').textContent = s.toFixed(1);
-        if (s > 2.5) setStep(1);
-        if (s > 4.5) setStep(2);
-      }, 100);
+      $('#liveProgressText').textContent = msg || '3 judges + 1 chair are scoring your pitch...';
+      bar.classList.remove('hidden');
     } else {
-      clearInterval(hudTimer);
-      h.classList.add('hidden');
+      bar.classList.add('hidden');
     }
-  }
-  function setStep(n) {
-    $$('#hudSteps li').forEach((li) => {
-      const s = Number(li.dataset.s);
-      li.classList.toggle('done', s < n);
-      li.classList.toggle('active', s === n);
-    });
   }
 
   // ---------- Roast ----------
@@ -428,8 +413,7 @@
     hideErrorBanner();
     stopAudio();
     setBusy(true);
-    hud(true);
-    const minShow = sleep(900);
+    hud(true, deckPayload ? 'Reading your deck & scoring with 3 judges + 1 chair...' : '3 judges + 1 chair are scoring your pitch...');
     const reqArgs = {
       pitch,
       deck: deckPayload ? { mimeType: deckPayload.mimeType, data: deckPayload.data } : undefined,
@@ -456,8 +440,6 @@
         err.status = r.status;
         throw err;
       }
-      setStep(3);
-      await minShow;
       hud(false);
       setBusy(false);
       state.isExample = false;
@@ -465,7 +447,6 @@
       state.pitch = data.pitch || pitch || deckPayload?.name || '';
       await render(data, { animate: true, isExample: false, comparison: opts.comparison || null });
     } catch (err) {
-      await minShow;
       hud(false);
       setBusy(false);
       const detail = err.name === 'AbortError'

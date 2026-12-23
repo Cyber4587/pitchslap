@@ -136,6 +136,10 @@
         <button id="roastBtn" class="btn primary xl" type="button"><svg class="ic"><use href="#i-zap"/></svg><span id="roastBtnText">Slap My Pitch</span></button>
         <button id="exampleBtn" class="btn ghost xl-side" type="button" title="Preview a clearly labelled cached example ruling without calling the AI"><svg class="ic"><use href="#i-eye"/></svg><span>See an example</span></button>
       </div>
+      <div id="liveProgress" class="live-progress hidden" role="status" aria-live="polite">
+        <span class="spin" aria-hidden="true"></span>
+        <span id="liveProgressText">3 judges + 1 chair are reviewing your pitch...</span>
+      </div>
       <p class="tour-hint">Tip: Drop or <b>Ctrl+V</b> a slide/PDF to judge automatically, click a sample pitch to try it, or run <b>Auto-Pilot</b> for a hands-free tour.</p>
     </section>
 
@@ -300,20 +304,6 @@
     <p>PitchSlap · Live AI judging room (3 judges + 1 chair). Powered by Google Gemini. <a href="/deck.html" class="foot-link">Investor Deck</a></p>
     <button class="btn ghost sm" id="toTop" type="button"><svg class="ic"><use href="#i-arrow-up"/></svg><span>Back to top</span></button>
   </footer>
-
-  <!-- Live Scan HUD -->
-  <div id="hud" class="hud hidden" role="status" aria-live="assertive">
-    <div class="hud-box">
-      <div class="laser" aria-hidden="true"></div>
-      <p class="hud-title">The panel is reading your pitch</p>
-      <p class="hud-timer"><span id="hudTime">0.0</span>s</p>
-      <ol class="hud-steps" id="hudSteps">
-        <li data-s="0">Deck Reader &amp; 3 judge agents at work</li>
-        <li data-s="1">Deterministic scoring &amp; voting</li>
-        <li data-s="2">The Gavel (chair) writes the ruling</li>
-      </ol>
-    </div>
-  </div>
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
