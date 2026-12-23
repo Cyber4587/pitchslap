@@ -80,7 +80,7 @@
       </div>
 
       <label for="pitch" class="sr-only">Your pitch</label>
-      <textarea id="pitch" rows="4" placeholder="Paste your pitch, drag a PDF/slide here, or tap Speak pitch..."></textarea>
+      <textarea id="pitch" rows="4" placeholder="Paste your pitch (Ctrl+Enter to judge), drop or Ctrl+V a PDF/slide, or tap Speak pitch..."></textarea>
 
       <p id="inputError" class="inline-err hidden" role="alert"></p>
 
@@ -122,6 +122,13 @@
               <button type="button" role="radio" data-v="savage" aria-checked="true" class="on">Savage</button>
             </div>
           </div>
+          <div class="control">
+            <span class="label"><svg class="ic"><use href="#i-play"/></svg> Automation</span>
+            <label class="auto-toggle" title="Automatically judge uploaded/dropped decks and speak the chair verdict aloud">
+              <input id="autoSpeakChk" type="checkbox" checked />
+              <span>Auto-judge uploads &amp; speak verdict</span>
+            </label>
+          </div>
         </div>
       </details>
 
@@ -129,7 +136,7 @@
         <button id="roastBtn" class="btn primary xl" type="button"><svg class="ic"><use href="#i-zap"/></svg><span id="roastBtnText">Slap My Pitch</span></button>
         <button id="exampleBtn" class="btn ghost xl-side" type="button" title="Preview a clearly labelled cached example ruling without calling the AI"><svg class="ic"><use href="#i-eye"/></svg><span>See an example</span></button>
       </div>
-      <p class="tour-hint">New here? <b>Auto-Pilot</b> (top right) runs a hands-free guided demo through the judging room, or click <b>See an example</b> for a cached sample ruling.</p>
+      <p class="tour-hint">Tip: Drop or <b>Ctrl+V</b> a slide/PDF to judge automatically, click a sample pitch to try it, or run <b>Auto-Pilot</b> for a hands-free tour.</p>
     </section>
 
     <section id="errorBanner" class="card error-banner hidden" role="alert">
@@ -153,6 +160,7 @@
         <p class="spot-kicker" id="spotKicker">Panel verdict</p>
         <h2 id="spotHeadline">The panel has spoken.</h2>
         <p id="spotDelta" class="score-delta hidden"></p>
+        <p id="spotNext" class="spot-next"></p>
         <div class="spot-actions">
           <button class="btn primary sm" id="playPanelBtn" type="button"><svg class="ic"><use href="#i-play"/></svg><span>Hear Panel (3 Judges + 1 Chair)</span></button>
           <button class="btn ghost sm" id="autoFixBtnTop" type="button"><svg class="ic"><use href="#i-wand"/></svg><span>Auto-Fix &amp; Re-Judge</span></button>

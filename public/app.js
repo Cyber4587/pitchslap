@@ -26,6 +26,7 @@
     deck: null,
     track: 'edtech',
     intensity: 'savage',
+    autoMode: true,
     live: false,
     busy: false,
     playing: false,
@@ -50,7 +51,17 @@
     const tLabel = state.track === 'edtech' ? 'EdTech Sprint' : 'General VC';
     const rLabel = regionEl.value === 'Custom' && customEl.value.trim() ? customEl.value.trim() : regionEl.value;
     const hLabel = state.intensity.charAt(0).toUpperCase() + state.intensity.slice(1);
-    $('#settingsSummary').textContent = `${tLabel} · ${rLabel} · ${hLabel}`;
+    const aLabel = state.autoMode ? 'Auto ON' : 'Manual';
+    $('#settingsSummary').textContent = `${tLabel} · ${rLabel} · ${hLabel} · ${aLabel}`;
+  }
+  const autoSpeakChk = $('#autoSpeakChk');
+  if (autoSpeakChk) {
+    state.autoMode = autoSpeakChk.checked;
+    autoSpeakChk.addEventListener('change', () => {
+      state.autoMode = autoSpeakChk.checked;
+      updateSettingsSummary();
+      toast(state.autoMode ? 'Automation ON: uploads auto-judge and chair speaks verdicts.' : 'Manual mode: click buttons when ready.');
+    });
   }
 
   regionEl.addEventListener('change', () => {
@@ -64,6 +75,7 @@
     const b = e.target.closest('.chip');
     if (!b || state.busy) return;
     loadPreset(b.dataset.id);
+    toast('Sample loaded — click Slap My Pitch (or press Ctrl+Enter) to judge it.');
   });
 
   function loadPreset(id) {
@@ -111,6 +123,24 @@
     }
   }
   pitchEl.addEventListener('input', () => { updateCount(); $$('.chip').forEach((c) => c.classList.remove('on')); });
+  pitchEl.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      unlockAudio();
+      roast();
+    }
+  });
+
+  // Global Ctrl+V paste anywhere: paste a slide image/PDF to auto-attach & judge!
+  document.addEventListener('paste', (e) => {
+    if (state.busy) return;
+    const files = [...(e.clipboardData?.files || [])];
+    const media = files.find((f) => f.type === 'application/pdf' || /^image\//.test(f.type));
+    if (media) {
+      e.preventDefault();
+      handleDeckFile(media);
+    }
+  });
 
   $('#intensity').addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -141,16 +171,22 @@
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let rec = null;
   let listening = false;
-  function stopMic() {
+  function stopMic(autoSubmit = false) {
+    const wasListening = listening;
     listening = false;
     try { rec?.stop(); } catch { /* ignore */ }
     $('#micBtn').classList.remove('recording');
     $('#micLabel').textContent = 'Speak pitch';
+    if (wasListening && autoSubmit && state.autoMode && pitchEl.value.trim().length >= MIN_CHARS && !state.busy) {
+      toast('Got your spoken pitch — judging automatically...');
+      unlockAudio();
+      setTimeout(() => roast(), 450);
+    }
   }
   $('#micBtn').addEventListener('click', () => {
     if (state.busy) return;
     if (!SpeechRec) { toast('Live mic requires Chrome or Edge. You can still type or upload a PDF.'); return; }
-    if (listening) { stopMic(); return; }
+    if (listening) { stopMic(true); return; }
     try {
       rec = new SpeechRec();
       rec.continuous = true;
@@ -236,7 +272,13 @@
       const kb = Math.max(1, Math.round(encoded.bytes / 1024));
       $('#deckName').textContent = `${state.deck.name} (${kb > 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`})`;
       $('#deckChip').classList.remove('hidden');
-      toast('Deck attached. Click Slap My Pitch to judge it.');
+      if (state.autoMode && !state.busy) {
+        toast('Deck attached — judging automatically...', 2000);
+        unlockAudio();
+        setTimeout(() => { if (state.deck && !state.busy) roast(); }, 650);
+      } else {
+        toast('Deck attached. Click Slap My Pitch to judge it.');
+      }
     } catch (e) {
       showInputError(e.message || 'Could not load that file.');
     }
@@ -485,10 +527,17 @@
     return `<div class="ring" aria-label="Score ${score} out of 10"><svg viewBox="0 0 58 58"><circle class="track" cx="29" cy="29" r="24" fill="none" stroke-width="6"/><circle class="bar" cx="29" cy="29" r="24" fill="none" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-target="${C * (1 - score / 10)}"/></svg><span class="score-num" data-target="${score}">0</span></div>`;
   }
 
+  function quickRepliesFor(j) {
+    if (j.id === 'shark') return ['We already have paying pilot users and a clear B2B monthly price.', 'Our unit economics give 85%+ gross margin with organic campus growth.'];
+    if (j.id === 'engineer') return ['We use deterministic verification + structured schemas, not a single prompt.', 'We benchmarked accuracy on real test cases with fast fallback handling.'];
+    return ['Users get value in under 10 seconds with zero setup or signup.', 'We tested with real students who use it weekly before exams and demos.'];
+  }
+
   function judgeCard(j, prevScore) {
     const deltaTag = Number.isFinite(prevScore)
       ? `<span class="j-delta ${j.score > prevScore ? 'up' : j.score < prevScore ? 'down' : ''}">${prevScore} → ${j.score}</span>`
       : '';
+    const qrs = quickRepliesFor(j).map((q) => `<button type="button" class="qr-btn" data-reply="${esc(q)}">${esc(q)}</button>`).join('');
     return `<article class="judge ${esc(j.id)} judge-enter" data-id="${esc(j.id)}">
       <div class="j-head">
         <div class="avatar">${AVATARS[j.id] || ''}</div>
@@ -511,8 +560,9 @@
       </details>
       <div class="clap">
         <p class="q">${icon('message')}<span>${esc(j.question || 'Anything to add?')}</span></p>
+        <div class="quick-replies" aria-label="1-click sample replies">${qrs}</div>
         <div class="clap-row">
-          <input type="text" maxlength="600" placeholder="Clap back with your answer" aria-label="Answer ${esc(j.name)}" />
+          <input type="text" maxlength="600" placeholder="Clap back (or tap a quick reply above)" aria-label="Answer ${esc(j.name)}" />
           <button type="button" class="btn sm clap-btn" aria-label="Send answer to ${esc(j.name)}">${icon('send')}</button>
         </div>
       </div>
@@ -597,6 +647,9 @@
     $('#spotStamp').textContent = d;
     $('#spotKicker').textContent = `${isExample ? 'Example verdict' : 'Panel verdict'} · ${chair.average}/10 average · ${chair.ins}/3 judges IN`;
     $('#spotHeadline').textContent = chair.headline;
+    $('#spotNext').innerHTML = d === 'FUND'
+      ? 'Next: Click <b>Hear Panel</b> to play the voices, or <b>Print Scorecard</b> for demo day.'
+      : 'Next: Click <b>Auto-Fix &amp; Re-Judge</b> to automatically rewrite &amp; re-score your pitch, or tap a 1-click reply on any judge below.';
 
     const deltaInfo = comparison ? formatDelta(comparison.avg, chair.average) : null;
     for (const id of ['#spotDelta', '#vDelta']) {
@@ -636,6 +689,9 @@
 
     if (!isExample) {
       recordHistory(chair, deck?.company || state.pitch.slice(0, 48));
+      if (state.autoMode && !state.tour && actx) {
+        say(`The chair verdict... ${chair.decision}. ${chair.headline}`, 'Despina');
+      }
     } else {
       renderHistory();
     }
@@ -658,6 +714,12 @@
       return;
     }
     if (e.target.closest('.clap-btn')) clapBack(card, j);
+    if (e.target.closest('.qr-btn')) {
+      const qr = e.target.closest('.qr-btn');
+      const input = $('.clap-row input', card);
+      if (input) input.value = qr.dataset.reply || '';
+      clapBack(card, j, qr.dataset.reply);
+    }
     if (e.target.closest('.clap-retry')) {
       const btn = e.target.closest('.clap-retry');
       clapBack(card, j, btn.dataset.answer);
