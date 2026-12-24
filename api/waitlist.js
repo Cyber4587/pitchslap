@@ -16,7 +16,7 @@ export default async function handler(req, res) {
   const entry = { email, plan, org: cleanText(b.org, 80), at: new Date().toISOString() };
   console.log('[waitlist]', JSON.stringify(entry));
   const hook = (process.env.WAITLIST_WEBHOOK_URL || '').trim();
-  if (hook) {
+  if (hook && /^https:\/\//i.test(hook)) {
     try {
       await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: `PitchSlap waitlist: ${email} (${plan})`, ...entry }), signal: AbortSignal.timeout(5000) });
     } catch (e) { console.error('[waitlist] webhook failed', e.message); }

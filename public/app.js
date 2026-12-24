@@ -238,8 +238,10 @@
   // ---------- Health ----------
   fetch('/api/health').then((r) => r.json()).then((h) => {
     state.live = !!h.ai;
-    $('#statusPill').classList.toggle('live', state.live);
+    const pill = $('#statusPill');
+    pill.classList.toggle('live', state.live);
     $('#statusText').textContent = state.live ? 'Live AI' : 'Demo mode';
+    pill.title = state.live ? `Verified Gemini API (${h.activeModel || 'ready'})` : `Offline: ${h.reason || 'API unavailable'}`;
   }).catch(() => { $('#statusText').textContent = 'Demo mode'; });
 
   // ---------- Roast ----------
@@ -306,9 +308,22 @@
       });
       clearTimeout(to);
       const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+      if (!r.ok) {
+        const err = new Error(data.error || `HTTP ${r.status}`);
+        err.status = r.status;
+        throw err;
+      }
       result = data;
     } catch (err) {
+      if (err.status === 400 || err.status === 413 || err.status === 429) {
+        hud(false);
+        state.busy = false;
+        $('#roastBtn').disabled = false;
+        $('#autoFixBtn').disabled = false;
+        $('#autoFixBtnTop').disabled = false;
+        toast(err.message, 3600);
+        return;
+      }
       const demo = DEMOS.find((d) => d.pitch.trim() === pitch);
       result = demo ? structuredClone(demo.result) : localRoast(pitch || deckPayload?.name || 'Uploaded pitch deck');
       result.meta.mode = demo ? 'cached demo (AI offline)' : 'offline heuristic (AI offline)';
@@ -730,7 +745,8 @@
   });
 
   // ---------- Auto-Pilot Tour ----------
-  async function focusOn(el, msg, ms = 2600) {
+  async function focusOn(el, msg, ms = 2400) {
+    if (!el || state.tourAbort) return;
     $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus'));
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.add('tour-focus');
@@ -739,41 +755,50 @@
     el.classList.remove('tour-focus');
   }
   async function tour() {
-    if (state.tour) return;
+    if (state.tour) { state.tourAbort = true; return; }
+    if (state.busy) return;
     state.tour = true;
+    state.tourAbort = false;
+    $('#tourBtn').innerHTML = `${icon('stop')}<span>Stop Tour</span>`;
     unlockAudio();
     try {
       window.scrollTo({ top: 0, behavior: 'smooth' });
-      toast('Auto-Pilot: watch PitchSlap roast a startup, hands free.', 0);
-      await sleep(2200);
-      await focusOn($('#presets'), 'Step 1: pick any pitch, or paste your own.', 1800);
-      const chips = $('#presets');
-      chips.scrollTo({ left: chips.scrollWidth, behavior: 'smooth' });
-      await sleep(700);
-      chips.scrollTo({ left: 0, behavior: 'smooth' });
+      toast('Auto-Pilot: hands-free demo. Click Stop Tour anytime.', 0);
+      await sleep(1800);
+      if (state.tourAbort) return;
+      await focusOn($('#presets'), 'Step 1: pick any pitch, paste your own, or drop a PDF.', 1800);
+      if (state.tourAbort) return;
       loadPreset('blockpaws');
-      await focusOn($('#pitch'), 'A classic LARP: NFT dog walking with quantum AI.', 2200);
-      await focusOn($('#intensity'), 'Step 2: set the heat. Savage, obviously.', 1600);
+      await focusOn($('#pitch'), 'A classic LARP: NFT dog walking with quantum AI.', 2000);
+      await focusOn($('#intensity'), 'Step 2: set the heat. Savage, obviously.', 1500);
+      if (state.tourAbort) return;
       $('#roastBtn').classList.add('tour-focus');
       toast('Step 3: slap the pitch.', 0);
-      await sleep(900);
+      await sleep(800);
       $('#roastBtn').classList.remove('tour-focus');
+      if (state.tourAbort) return;
       await roast();
-      await focusOn($('#spotlight'), 'The verdict lands instantly, impossible to miss.', 2400);
+      if (state.tourAbort) return;
+      await focusOn($('#spotlight'), 'The verdict lands instantly, impossible to miss.', 2200);
       const row = $('#judges');
       await focusOn(row, 'Three independent AI judge agents, each with their own lens.', 2000);
-      if (row.scrollWidth > row.clientWidth) {
-        for (const c of $$('.judge', row)) { c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); await sleep(1300); }
+      if (row.scrollWidth > row.clientWidth && !state.tourAbort) {
+        for (const c of $$('.judge', row)) { if (state.tourAbort) break; c.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); await sleep(1200); }
         row.scrollTo({ left: 0, behavior: 'smooth' });
       }
-      await focusOn($('.clap', row), 'Clap back to any judge and change their score live.', 2400);
-      await focusOn($('.metrics'), 'The LARP Meter: deterministic, explainable panel math.', 2400);
-      await focusOn($('.rewrite'), 'The Gavel rewrites your pitch so you actually win.', 2600);
-      await focusOn($('#inspector'), 'Under the hood: a 3-stage multi-agent Gemini pipeline.', 2400);
-      toast('Tour done. Now roast your own pitch.', 2600);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      await focusOn($('.clap', row), 'Clap back with 1-click replies and change their score live.', 2200);
+      await focusOn($('.metrics'), 'The LARP Meter: deterministic, explainable panel math.', 2200);
+      await focusOn($('.rewrite'), 'The Gavel rewrites your pitch so you actually win.', 2400);
+      await focusOn($('#inspector'), 'Under the hood: a multi-agent Gemini pipeline.', 2200);
+      if (!state.tourAbort) {
+        toast('Tour done. Now roast your own pitch.', 2600);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     } finally {
+      $$('.tour-focus').forEach((x) => x.classList.remove('tour-focus'));
       state.tour = false;
+      state.tourAbort = false;
+      $('#tourBtn').innerHTML = `${icon('compass')}<span>Auto-Pilot</span>`;
     }
   }
   $('#tourBtn').addEventListener('click', tour);

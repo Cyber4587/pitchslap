@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { extractJSON, computePanel, normalizeJudge, JUDGES, clamp, cleanText, normalizeRegion, normalizeTrack, pcmToWav, normalizeDeck, normalizeDeckSummary, isValidEmail } from '../api/_core.js';
+import { checkRateLimit, checkPayloadSize } from '../api/_guard.js';
 
 test('extractJSON handles fences and prose', () => {
   assert.deepEqual(extractJSON('```json\n{"a":1}\n```'), { a: 1 });
@@ -60,4 +61,15 @@ test('normalizeDeckSummary and isValidEmail', () => {
   assert.deepEqual(s.missing, ['Traction', 'Ask']);
   assert.equal(isValidEmail('founder@startup.io'), true);
   assert.equal(isValidEmail('bad-email'), false);
+});
+
+test('rate limiter and payload size guard enforce limits', () => {
+  const req = { headers: { 'x-forwarded-for': '198.51.100.7' }, body: { a: 'ok' } };
+  assert.equal(checkRateLimit(req, { bucket: 'unit-test', max: 2, windowMs: 60000 }).ok, true);
+  assert.equal(checkRateLimit(req, { bucket: 'unit-test', max: 2, windowMs: 60000 }).ok, true);
+  const blocked = checkRateLimit(req, { bucket: 'unit-test', max: 2, windowMs: 60000 });
+  assert.equal(blocked.ok, false);
+  assert.ok(blocked.retryAfter >= 1);
+  assert.equal(checkPayloadSize({ headers: { 'content-length': '100' } }, 50), false);
+  assert.equal(checkPayloadSize({ headers: {}, body: { x: 'hi' } }, 100), true);
 });

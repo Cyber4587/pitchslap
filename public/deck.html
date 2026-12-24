@@ -103,7 +103,8 @@
     .big.blue { color: #93b4ff; }
     .big.amber { color: #fcd34d; }
     ul { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 7px; color: #d6dcf5; font-size: 15px; }
-    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 14px; }
     th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
     th { color: #93b4ff; font-family: var(--display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; }
     .slide-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--muted); border-top: 1px solid rgba(28, 37, 64, .7); padding-top: 12px; }
@@ -115,7 +116,7 @@
     @page { size: landscape; margin: 0.35in; }
     @media print {
       body { background: #07090f !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-      .deck-bar { display: none !important; }
+      .deck-bar, .no-print { display: none !important; }
       .deck-wrap { width: 100%; padding: 0; gap: 0; }
       .slide {
         min-height: 6.8in;
@@ -158,8 +159,8 @@
         </div>
       </div>
       <div class="slide-foot">
-        <span>pitchsl.app · Built with Google Gemini</span>
-        <span>Press Print / Save PDF to export slides</span>
+        <span>github.com/Cyber4587/pitchslap · Built with Google Gemini</span>
+        <span class="no-print">Press Print / Save PDF to export slides</span>
       </div>
     </section>
 
@@ -384,6 +385,7 @@
       <div>
         <h2>Why PitchSlap beats <span class="grad">generic chatbots &amp; static checklists</span></h2>
         <div class="box" style="margin-top:16px">
+          <div class="table-wrap">
           <table>
             <thead>
               <tr>
@@ -401,6 +403,7 @@
               <tr><td>Cost &amp; speed</td><td>$20/mo, polite bias</td><td>$150+/hr, days</td><td><b>$0–$12/mo, ~10 seconds</b></td></tr>
             </tbody>
           </table>
+          </div>
         </div>
       </div>
       <div class="slide-foot"><span>PitchSlap · Differentiation</span><span>09 / 10</span></div>
